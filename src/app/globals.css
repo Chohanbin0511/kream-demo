@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3eadb;
+  --paper-deep: #e7dcc8;
+  --ink: #241c16;
+  --ink-soft: #5d5146;
+  --line: #d7c7b0;
+  --card: #fffaf2;
+  --persimmon: #c4512c;
+  --persimmon-deep: #9a3b1d;
+  --sage: #2f6a56;
+  --plum: #6a4d78;
+  --today: #f3d2b8;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(196, 81, 44, 0.08), transparent 28%),
+    linear-gradient(180deg, #f7f0e4 0%, var(--paper) 42%, #efe4d2 100%);
+  color: var(--ink);
+  font-family: var(--font-sans), "Apple SD Gothic Neo", sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.calendar-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.paper-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.chip-person {
+  background: #f8e4d8;
+  color: var(--persimmon-deep);
+}
+
+.chip-dog {
+  background: #dceadf;
+  color: var(--sage);
+}
+
+.chip-event {
+  background: #eadff0;
+  color: var(--plum);
+}
+
+.chip-lunar {
+  background: #efe6d4;
+  color: #6b5428;
+}
