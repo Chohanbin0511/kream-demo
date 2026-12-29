@@ -2,7 +2,10 @@
 
 import { FormEvent, useState } from "react";
 
+type GateMode = "login" | "register";
+
 export default function PasswordGate() {
+  const [mode, setMode] = useState<GateMode>("login");
   const [calendarId, setCalendarId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -13,7 +16,7 @@ export default function PasswordGate() {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(mode === "register" ? "/api/auth/register" : "/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ calendarId, password }),
@@ -32,11 +35,39 @@ export default function PasswordGate() {
     <main className="page">
       <header className="mb-8">
         <p className="kicker">우리 가족</p>
-        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">아이디로 들어가기</h1>
+        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">
+          {mode === "register" ? "새 아이디 만들기" : "아이디로 들어가기"}
+        </h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          자기 아이디를 입력하면 그 아이디의 캘린더만 보입니다. 처음 쓰는 아이디는 빈 캘린더로 시작합니다.
+          {mode === "register"
+            ? "새 아이디를 만들면 그 아이디만의 빈 캘린더가 생깁니다. 이미 있는 아이디는 만들 수 없습니다."
+            : "자기 아이디를 입력하면 그 아이디의 캘린더만 보입니다."}
         </p>
       </header>
+      <div className="mb-5 flex gap-2">
+        <button
+          type="button"
+          className="plain-btn"
+          data-active={mode === "login"}
+          onClick={() => {
+            setMode("login");
+            setError("");
+          }}
+        >
+          들어가기
+        </button>
+        <button
+          type="button"
+          className="plain-btn"
+          data-active={mode === "register"}
+          onClick={() => {
+            setMode("register");
+            setError("");
+          }}
+        >
+          새 아이디 만들기
+        </button>
+      </div>
       <form className="space-y-4" onSubmit={submit}>
         <label className="block text-sm text-[var(--muted)]">
           아이디
@@ -60,7 +91,7 @@ export default function PasswordGate() {
         </label>
         {error ? <p className="m-0 text-sm text-[var(--mark)]">{error}</p> : null}
         <button type="submit" disabled={saving} className="plain-btn" data-active="true">
-          들어가기
+          {mode === "register" ? "아이디 만들기" : "들어가기"}
         </button>
       </form>
     </main>

@@ -86,25 +86,12 @@ async function recordAttempt(succeeded: boolean): Promise<void> {
   await sql("delete from auth_login_attempts where attempted_at < now() - interval '1 day'");
 }
 
-export async function loginWithPassword(
-  calendarId: string,
-  password: string,
-): Promise<"ok" | "invalid" | "locked" | "bad-id"> {
-  const ownerId = calendarId;
-  if (ownerId === "") return "bad-id";
-  if (await tooManyAttempts()) return "locked";
-  const stored = await ensurePasswordHash();
-  const matched = password !== "" && (await verifyPassword(password, stored));
-  await recordAttempt(matched);
-  if (!matched) return "invalid";
+async function calendarAccountExists(ownerId: string): Promise<boolean> {
+  const rows = await sql<{ id: string }>("select id from calendar_accounts where id = $1", [ownerId]);
+  return rows.length > 0;
+}
 
-  await sql(
-    `insert into calendar_accounts (id)
-     values ($1)
-     on conflict (id) do nothing`,
-    [ownerId],
-  );
-
+async function startSession(ownerId: string): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await sql("delete from auth_sessions where expires_at <= now()");
@@ -121,6 +108,48 @@ export async function loginWithPassword(
     path: "/",
     expires,
   });
+}
+
+async function verifyGatePassword(password: string): Promise<"ok" | "invalid" | "locked"> {
+  if (await tooManyAttempts()) return "locked";
+  const stored = await ensurePasswordHash();
+  const matched = password !== "" && (await verifyPassword(password, stored));
+  await recordAttempt(matched);
+  return matched ? "ok" : "invalid";
+}
+
+export async function loginWithPassword(
+  calendarId: string,
+  password: string,
+): Promise<"ok" | "invalid" | "locked" | "bad-id" | "missing"> {
+  const ownerId = calendarId;
+  if (ownerId === "") return "bad-id";
+  const passwordResult = await verifyGatePassword(password);
+  if (passwordResult !== "ok") return passwordResult;
+  if (!(await calendarAccountExists(ownerId))) return "missing";
+  await startSession(ownerId);
+  return "ok";
+}
+
+export async function registerCalendarId(
+  calendarId: string,
+  password: string,
+): Promise<"ok" | "invalid" | "locked" | "bad-id" | "duplicate"> {
+  const ownerId = calendarId;
+  if (ownerId === "") return "bad-id";
+  const passwordResult = await verifyGatePassword(password);
+  if (passwordResult !== "ok") return passwordResult;
+  if (await calendarAccountExists(ownerId)) return "duplicate";
+
+  const inserted = await sql<{ id: string }>(
+    `insert into calendar_accounts (id)
+     values ($1)
+     on conflict (id) do nothing
+     returning id`,
+    [ownerId],
+  );
+  if (inserted.length === 0) return "duplicate";
+  await startSession(ownerId);
   return "ok";
 }
 

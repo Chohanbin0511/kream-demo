@@ -27,6 +27,8 @@ export async function POST(request: Request) {
       return jsonPrivate({ error: "비밀번호가 올바르지 않습니다." }, 401);
     case "bad-id":
       return jsonPrivate({ error: "아이디를 입력해 주세요." }, 400);
+    case "missing":
+      return jsonPrivate({ error: "없는 아이디입니다. 새 아이디를 만들어 주세요." }, 404);
     default: {
       const exhaustive: never = result;
       return exhaustive;
