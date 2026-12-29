@@ -1,0 +1,144 @@
+import { createHash, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { BOOTSTRAP_PASSWORD_HASH } from "./password-hash";
+import { hashPassword, verifyPassword } from "./password";
+import { sql } from "./db";
+
+const SESSION_COOKIE = "family_session";
+const SESSION_DAYS = 30;
+const ATTEMPT_WINDOW_MINUTES = 15;
+const ATTEMPT_LIMIT = 8;
+const AUTH_ID = "family";
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function cookieSecure(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+export function jsonPrivate(body: unknown, status = 200): Response {
+  return Response.json(body, {
+    status,
+    headers: { "cache-control": "private, no-store" },
+  });
+}
+
+export function isSameOriginRequest(request: Request): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  if (site === "same-origin" || site === "none") return true;
+  if (site) return false;
+  return request.headers.get("origin") !== null;
+}
+
+async function ensurePasswordHash(): Promise<string> {
+  const configured = process.env.ADMIN_PASSWORD?.trim() ?? "";
+  const rows = await sql<{ password_hash: string }>(
+    "select password_hash from app_auth where id = $1",
+    [AUTH_ID],
+  );
+  const current = rows[0]?.password_hash ?? "";
+
+  if (configured !== "") {
+    if (current !== "" && (await verifyPassword(configured, current))) return current;
+    const nextHash = await hashPassword(configured);
+    await sql(
+      `insert into app_auth (id, password_hash, updated_at)
+       values ($1, $2, now())
+       on conflict (id) do update set password_hash = excluded.password_hash, updated_at = now()`,
+      [AUTH_ID, nextHash],
+    );
+    return nextHash;
+  }
+
+  if (current !== "") return current;
+
+  await sql(
+    `insert into app_auth (id, password_hash)
+     values ($1, $2)
+     on conflict (id) do nothing`,
+    [AUTH_ID, BOOTSTRAP_PASSWORD_HASH],
+  );
+  const stored = await sql<{ password_hash: string }>(
+    "select password_hash from app_auth where id = $1",
+    [AUTH_ID],
+  );
+  return stored[0]?.password_hash ?? BOOTSTRAP_PASSWORD_HASH;
+}
+
+async function tooManyAttempts(): Promise<boolean> {
+  const rows = await sql<{ count: string | number }>(
+    `select count(*)::int as count
+     from auth_login_attempts
+     where succeeded = false
+       and attempted_at > now() - ($1 * interval '1 minute')`,
+    [ATTEMPT_WINDOW_MINUTES],
+  );
+  return Number(rows[0]?.count ?? 0) >= ATTEMPT_LIMIT;
+}
+
+async function recordAttempt(succeeded: boolean): Promise<void> {
+  await sql(
+    "insert into auth_login_attempts (id, succeeded) values ($1, $2)",
+    [crypto.randomUUID(), succeeded],
+  );
+  await sql("delete from auth_login_attempts where attempted_at < now() - interval '1 day'");
+}
+
+export async function loginWithPassword(password: string): Promise<"ok" | "invalid" | "locked"> {
+  if (await tooManyAttempts()) return "locked";
+  const stored = await ensurePasswordHash();
+  const matched = password !== "" && (await verifyPassword(password, stored));
+  await recordAttempt(matched);
+  if (!matched) return "invalid";
+
+  const token = randomBytes(32).toString("base64url");
+  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  await sql("delete from auth_sessions where expires_at <= now()");
+  await sql(
+    "insert into auth_sessions (token_hash, expires_at) values ($1, $2)",
+    [hashToken(token), expires.toISOString()],
+  );
+
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: cookieSecure(),
+    path: "/",
+    expires,
+  });
+  return "ok";
+}
+
+export async function logoutSession(): Promise<void> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value ?? "";
+  if (token !== "") {
+    await sql("delete from auth_sessions where token_hash = $1", [hashToken(token)]);
+  }
+  jar.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: cookieSecure(),
+    path: "/",
+    expires: new Date(0),
+  });
+}
+
+export async function hasValidSession(): Promise<boolean> {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value ?? "";
+  if (token === "") return false;
+  const rows = await sql<{ token_hash: string }>(
+    "select token_hash from auth_sessions where token_hash = $1 and expires_at > now()",
+    [hashToken(token)],
+  );
+  return rows.length > 0;
+}
+
+export async function requireSession(): Promise<Response | null> {
+  if (await hasValidSession()) return null;
+  return jsonPrivate({ error: "비밀번호를 입력한 뒤에 이용할 수 있습니다." }, 401);
+}

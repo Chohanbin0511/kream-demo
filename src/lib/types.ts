@@ -22,6 +22,9 @@ export type FamilyEvent = {
   isLeapMonth: boolean;
 };
 
+export type MemberInput = Omit<FamilyMember, "id">;
+export type EventInput = Omit<FamilyEvent, "id">;
+
 export type OccurrenceKind = "birthday" | "anniversary";
 
 export type CalendarOccurrence = {
