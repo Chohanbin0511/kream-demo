@@ -9,6 +9,7 @@ import {
   formatSolarLabel,
   monthGrid,
   occurrenceDate,
+  occurrencesWithinDays,
   solarKey,
   todayInSeoul,
   upcomingOccurrences,
@@ -43,7 +44,10 @@ export default function FamilyCalendarApp({
     () => upcomingOccurrences(members, events, today),
     [members, events, today],
   );
-  const nextItem = upcoming[0] ?? null;
+  const nextItems = useMemo(
+    () => occurrencesWithinDays(upcoming, today, 30),
+    [upcoming, today],
+  );
   const selectedOccurrences = occurrences.filter(
     (item) => item.solarMonth === month && item.solarDay === selectedDay,
   );
@@ -70,28 +74,34 @@ export default function FamilyCalendarApp({
       </header>
 
       <section className="mb-10">
-        {nextItem ? (
-          <div>
-            <p className="kicker">다음 일정</p>
-            <p className="dday m-0 text-[42px] leading-none">{occurrenceDday(nextItem, today)}</p>
-            <h2 className="mt-3 mb-1 text-[28px] font-semibold tracking-[-0.03em]">{nextItem.title}</h2>
-            <p className="m-0 text-[16px] leading-7">
-              {formatSolarLabel(occurrenceDate(nextItem))}
-              {nextItem.kind === "birthday" && nextItem.manAge !== undefined
-                ? ` · 그날 만 ${nextItem.manAge}세`
-                : ""}
-            </p>
-            <p className="mt-1 mb-0 text-sm text-[var(--muted)]">{nextItem.subtitle}</p>
-          </div>
+        <div className="mb-2 flex items-end justify-between gap-3">
+          <h2 className="m-0 text-xl font-semibold">다음 일정</h2>
+          <span className="text-sm text-[var(--muted)]">30일 안 · {nextItems.length}건</span>
+        </div>
+        {nextItems.length === 0 ? (
+          <p className="m-0 text-[18px] leading-7">
+            {members.length === 0 && events.length === 0
+              ? "아직 적어 둔 생일이나 기념일이 없습니다."
+              : "앞으로 30일 안에 다가오는 날이 없습니다."}
+          </p>
         ) : (
-          <div>
-            <p className="kicker">다음 일정</p>
-            <p className="m-0 text-[18px] leading-7">
-              {members.length === 0 && events.length === 0
-                ? "아직 적어 둔 생일이나 기념일이 없습니다."
-                : `${today.year}년과 ${today.year + 1}년에 다가오는 날이 없습니다.`}
-            </p>
-          </div>
+          <ul className="m-0 list-none p-0">
+            {nextItems.map((item) => (
+              <li key={item.id} className="row">
+                <div className="dday pt-1 text-lg">{occurrenceDday(item, today)}</div>
+                <div>
+                  <div className="text-[18px] font-medium">{item.title}</div>
+                  <div className="mt-1 text-[15px] leading-6">
+                    {formatSolarLabel(occurrenceDate(item))}
+                    {item.kind === "birthday" && item.manAge !== undefined
+                      ? ` · 만 ${item.manAge}세`
+                      : ""}
+                  </div>
+                  <div className="text-sm text-[var(--muted)]">{item.subtitle}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

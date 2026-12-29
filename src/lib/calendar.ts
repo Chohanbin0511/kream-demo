@@ -248,6 +248,17 @@ export function upcomingOccurrences(
     );
 }
 
+export function occurrencesWithinDays(
+  items: CalendarOccurrence[],
+  from: SolarDate,
+  days: number,
+): CalendarOccurrence[] {
+  return items.filter((item) => {
+    const daysLeft = daysBetween(from, occurrenceDate(item));
+    return daysLeft >= 0 && daysLeft <= days;
+  });
+}
+
 export function formatSolarLabel(date: SolarDate): string {
   return `${date.year}년 ${date.month}월 ${date.day}일`;
 }

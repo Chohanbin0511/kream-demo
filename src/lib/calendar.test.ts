@@ -6,6 +6,7 @@ import {
   formatDday,
   manAgeOn,
   occurrencesInSolarYear,
+  occurrencesWithinDays,
   solarBirthdayInYear,
   upcomingOccurrences,
 } from "./calendar.ts";
@@ -153,4 +154,56 @@ test("man age increases on the birthday and D-day counts remaining days", () => 
   assert.equal(daysBetween({ year: 2026, month: 12, day: 29 }, { year: 2027, month: 1, day: 3 }), 5);
   assert.equal(formatDday(0), "D-Day");
   assert.equal(formatDday(5), "D-5");
+});
+
+test("next schedule keeps every event within 30 days", () => {
+  const members: FamilyMember[] = [
+    {
+      id: "m1",
+      name: "하늘",
+      kind: "person",
+      birthYear: 1990,
+      birthMonth: 1,
+      birthDay: 3,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m2",
+      name: "한달뒤",
+      kind: "person",
+      birthYear: 1992,
+      birthMonth: 1,
+      birthDay: 28,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m3",
+      name: "한달넘김",
+      kind: "person",
+      birthYear: 1993,
+      birthMonth: 1,
+      birthDay: 29,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+  ];
+  const events: FamilyEvent[] = [
+    {
+      id: "e1",
+      title: "결혼기념일",
+      eventYear: 2018,
+      eventMonth: 12,
+      eventDay: 30,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+  ];
+  const from = { year: 2026, month: 12, day: 29 };
+  const soon = occurrencesWithinDays(upcomingOccurrences(members, events, from), from, 30);
+  assert.deepEqual(
+    soon.map((item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`),
+    ["2026-12-30 결혼기념일", "2027-1-3 하늘 생일", "2027-1-28 한달뒤 생일"],
+  );
 });
