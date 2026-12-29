@@ -86,19 +86,31 @@ async function recordAttempt(succeeded: boolean): Promise<void> {
   await sql("delete from auth_login_attempts where attempted_at < now() - interval '1 day'");
 }
 
-export async function loginWithPassword(password: string): Promise<"ok" | "invalid" | "locked"> {
+export async function loginWithPassword(
+  calendarId: string,
+  password: string,
+): Promise<"ok" | "invalid" | "locked" | "bad-id"> {
+  const ownerId = calendarId;
+  if (ownerId === "") return "bad-id";
   if (await tooManyAttempts()) return "locked";
   const stored = await ensurePasswordHash();
   const matched = password !== "" && (await verifyPassword(password, stored));
   await recordAttempt(matched);
   if (!matched) return "invalid";
 
+  await sql(
+    `insert into calendar_accounts (id)
+     values ($1)
+     on conflict (id) do nothing`,
+    [ownerId],
+  );
+
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await sql("delete from auth_sessions where expires_at <= now()");
   await sql(
-    "insert into auth_sessions (token_hash, expires_at) values ($1, $2)",
-    [hashToken(token), expires.toISOString()],
+    "insert into auth_sessions (token_hash, owner_id, expires_at) values ($1, $2, $3)",
+    [hashToken(token), ownerId, expires.toISOString()],
   );
 
   const jar = await cookies();
@@ -127,18 +139,20 @@ export async function logoutSession(): Promise<void> {
   });
 }
 
-export async function hasValidSession(): Promise<boolean> {
+export async function getSessionOwner(): Promise<string | null> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value ?? "";
-  if (token === "") return false;
-  const rows = await sql<{ token_hash: string }>(
-    "select token_hash from auth_sessions where token_hash = $1 and expires_at > now()",
+  if (token === "") return null;
+  const rows = await sql<{ owner_id: string | null }>(
+    `select owner_id from auth_sessions
+     where token_hash = $1 and expires_at > now() and owner_id is not null`,
     [hashToken(token)],
   );
-  return rows.length > 0;
+  return rows[0]?.owner_id ?? null;
 }
 
-export async function requireSession(): Promise<Response | null> {
-  if (await hasValidSession()) return null;
-  return jsonPrivate({ error: "비밀번호를 입력한 뒤에 이용할 수 있습니다." }, 401);
+export async function requireSession(): Promise<string | Response> {
+  const ownerId = await getSessionOwner();
+  if (ownerId) return ownerId;
+  return jsonPrivate({ error: "아이디와 비밀번호를 입력한 뒤에 이용할 수 있습니다." }, 401);
 }

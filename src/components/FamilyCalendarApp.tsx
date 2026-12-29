@@ -77,9 +77,11 @@ function occurrenceDday(item: CalendarOccurrence, today: ReturnType<typeof today
 }
 
 export default function FamilyCalendarApp({
+  ownerId,
   initialMembers,
   initialEvents,
 }: {
+  ownerId: string;
   initialMembers: FamilyMember[];
   initialEvents: FamilyEvent[];
 }) {
@@ -268,7 +270,7 @@ export default function FamilyCalendarApp({
         </div>
         <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">우리 가족</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          가족 생일과 기념일, 만 나이와 남은 날을 보여 줍니다.
+          {ownerId} 아이디의 생일과 기념일, 만 나이와 남은 날을 보여 줍니다.
         </p>
       </header>
 

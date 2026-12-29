@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import FamilyCalendarApp from "@/components/FamilyCalendarApp";
 import PasswordGate from "@/components/PasswordGate";
-import { hasValidSession } from "@/lib/auth";
-import { FAMILY_OWNER, FAMILY_STAGE } from "@/lib/family";
+import { getSessionOwner } from "@/lib/auth";
+import { FAMILY_STAGE } from "@/lib/family";
 import { listEvents, listMembers } from "@/lib/records";
 
 export default function Home() {
@@ -25,12 +25,13 @@ function CalendarFallback() {
 
 async function CalendarPage() {
   await connection();
-  if (!(await hasValidSession())) return <PasswordGate />;
+  const ownerId = await getSessionOwner();
+  if (!ownerId) return <PasswordGate />;
 
   const [members, events] = await Promise.all([
-    listMembers(FAMILY_OWNER, FAMILY_STAGE),
-    listEvents(FAMILY_OWNER, FAMILY_STAGE),
+    listMembers(ownerId, FAMILY_STAGE),
+    listEvents(ownerId, FAMILY_STAGE),
   ]);
 
-  return <FamilyCalendarApp initialMembers={members} initialEvents={events} />;
+  return <FamilyCalendarApp ownerId={ownerId} initialMembers={members} initialEvents={events} />;
 }
