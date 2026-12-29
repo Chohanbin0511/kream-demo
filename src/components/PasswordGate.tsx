@@ -40,8 +40,8 @@ export default function PasswordGate() {
         </h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           {mode === "register"
-            ? "새 아이디를 만들면 그 아이디만의 빈 캘린더가 생깁니다. 이미 있는 아이디는 만들 수 없습니다."
-            : "자기 아이디를 입력하면 그 아이디의 캘린더만 보입니다."}
+            ? "새 아이디를 만들 때 입력한 비밀번호가 그 아이디의 비밀번호가 됩니다. 이미 있는 아이디는 만들 수 없습니다."
+            : "아이디와 그 아이디의 비밀번호를 입력하면 그 캘린더만 보입니다."}
         </p>
       </header>
       <div className="mb-5 flex gap-2">
@@ -76,7 +76,7 @@ export default function PasswordGate() {
             autoComplete="username"
             value={calendarId}
             onChange={(event) => setCalendarId(event.target.value)}
-            placeholder="예: chb0511"
+            placeholder="영문, 숫자, 밑줄"
           />
         </label>
         <label className="block text-sm text-[var(--muted)]">
@@ -84,7 +84,7 @@ export default function PasswordGate() {
           <input
             className="field"
             type="password"
-            autoComplete="current-password"
+            autoComplete={mode === "register" ? "new-password" : "current-password"}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />

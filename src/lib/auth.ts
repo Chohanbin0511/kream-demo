@@ -86,6 +86,26 @@ async function recordAttempt(succeeded: boolean): Promise<void> {
   await sql("delete from auth_login_attempts where attempted_at < now() - interval '1 day'");
 }
 
+async function backfillAccountPasswords(): Promise<void> {
+  const stored = await ensurePasswordHash();
+  await sql(
+    `update calendar_accounts
+     set password_hash = $1
+     where password_hash is null or password_hash = ''`,
+    [stored],
+  );
+}
+
+async function calendarAccountPasswordHash(ownerId: string): Promise<string | null> {
+  await backfillAccountPasswords();
+  const rows = await sql<{ password_hash: string | null }>(
+    "select password_hash from calendar_accounts where id = $1",
+    [ownerId],
+  );
+  if (rows.length === 0) return null;
+  return rows[0]?.password_hash ?? "";
+}
+
 async function calendarAccountExists(ownerId: string): Promise<boolean> {
   const rows = await sql<{ id: string }>("select id from calendar_accounts where id = $1", [ownerId]);
   return rows.length > 0;
@@ -110,23 +130,23 @@ async function startSession(ownerId: string): Promise<void> {
   });
 }
 
-async function verifyGatePassword(password: string): Promise<"ok" | "invalid" | "locked"> {
-  if (await tooManyAttempts()) return "locked";
-  const stored = await ensurePasswordHash();
-  const matched = password !== "" && (await verifyPassword(password, stored));
-  await recordAttempt(matched);
-  return matched ? "ok" : "invalid";
-}
-
 export async function loginWithPassword(
   calendarId: string,
   password: string,
 ): Promise<"ok" | "invalid" | "locked" | "bad-id" | "missing"> {
   const ownerId = calendarId;
   if (ownerId === "") return "bad-id";
-  const passwordResult = await verifyGatePassword(password);
-  if (passwordResult !== "ok") return passwordResult;
-  if (!(await calendarAccountExists(ownerId))) return "missing";
+  if (await tooManyAttempts()) return "locked";
+
+  const stored = await calendarAccountPasswordHash(ownerId);
+  if (stored === null) {
+    await recordAttempt(false);
+    return "missing";
+  }
+
+  const matched = password !== "" && stored !== "" && (await verifyPassword(password, stored));
+  await recordAttempt(matched);
+  if (!matched) return "invalid";
   await startSession(ownerId);
   return "ok";
 }
@@ -134,21 +154,30 @@ export async function loginWithPassword(
 export async function registerCalendarId(
   calendarId: string,
   password: string,
-): Promise<"ok" | "invalid" | "locked" | "bad-id" | "duplicate"> {
+): Promise<"ok" | "locked" | "bad-id" | "bad-password" | "duplicate"> {
   const ownerId = calendarId;
   if (ownerId === "") return "bad-id";
-  const passwordResult = await verifyGatePassword(password);
-  if (passwordResult !== "ok") return passwordResult;
-  if (await calendarAccountExists(ownerId)) return "duplicate";
+  if (password.trim() === "" || password.length < 4) return "bad-password";
+  if (await tooManyAttempts()) return "locked";
+  await backfillAccountPasswords();
+  if (await calendarAccountExists(ownerId)) {
+    await recordAttempt(false);
+    return "duplicate";
+  }
 
+  const passwordHash = await hashPassword(password);
   const inserted = await sql<{ id: string }>(
-    `insert into calendar_accounts (id)
-     values ($1)
+    `insert into calendar_accounts (id, password_hash)
+     values ($1, $2)
      on conflict (id) do nothing
      returning id`,
-    [ownerId],
+    [ownerId, passwordHash],
   );
-  if (inserted.length === 0) return "duplicate";
+  if (inserted.length === 0) {
+    await recordAttempt(false);
+    return "duplicate";
+  }
+  await recordAttempt(true);
   await startSession(ownerId);
   return "ok";
 }

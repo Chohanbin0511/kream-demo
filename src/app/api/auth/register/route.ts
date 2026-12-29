@@ -23,10 +23,10 @@ export async function POST(request: Request) {
       return jsonPrivate({ ok: true });
     case "locked":
       return jsonPrivate({ error: "잠시 후 다시 시도해 주세요." }, 429);
-    case "invalid":
-      return jsonPrivate({ error: "비밀번호가 올바르지 않습니다." }, 401);
     case "bad-id":
       return jsonPrivate({ error: "아이디를 입력해 주세요." }, 400);
+    case "bad-password":
+      return jsonPrivate({ error: "비밀번호는 4자 이상 입력해 주세요." }, 400);
     case "duplicate":
       return jsonPrivate({ error: "이미 있는 아이디입니다. 다른 아이디를 입력해 주세요." }, 409);
     default: {
