@@ -48,15 +48,6 @@ export function compareSolar(a: SolarDate, b: SolarDate): number {
   return a.day - b.day;
 }
 
-export function addSolarDays(date: SolarDate, days: number): SolarDate {
-  const next = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
-  return {
-    year: next.getUTCFullYear(),
-    month: next.getUTCMonth() + 1,
-    day: next.getUTCDate(),
-  };
-}
-
 function lunarToSolar(
   lunarYear: number,
   lunarMonth: number,
@@ -241,15 +232,13 @@ export function upcomingOccurrences(
   members: FamilyMember[],
   events: FamilyEvent[],
   from: SolarDate,
-  daysAhead: number,
 ): CalendarOccurrence[] {
-  const years = new Set<number>([from.year, from.year + 1]);
-  const all = [...years].flatMap((year) => buildOccurrences(members, events, year));
-  const end = addSolarDays(from, daysAhead);
+  const years = [from.year, from.year + 1];
+  const all = years.flatMap((year) => buildOccurrences(members, events, year));
   return all
     .filter((item) => {
       const date = { year: item.solarYear, month: item.solarMonth, day: item.solarDay };
-      return compareSolar(date, from) >= 0 && compareSolar(date, end) <= 0;
+      return compareSolar(date, from) >= 0 && item.solarYear <= from.year + 1;
     })
     .sort((a, b) =>
       compareSolar(

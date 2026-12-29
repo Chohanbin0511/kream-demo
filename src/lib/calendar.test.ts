@@ -53,11 +53,82 @@ test("upcoming list includes today and sorts by solar date", () => {
       isLeapMonth: false,
     },
   ];
-  const upcoming = upcomingOccurrences(members, events, { year: 2026, month: 12, day: 28 }, 10);
+  const upcoming = upcomingOccurrences(members, events, { year: 2026, month: 12, day: 28 });
   assert.equal(upcoming[0]?.title, "하늘 생일");
   assert.equal(upcoming[1]?.title, "결혼기념일");
   assert.equal(upcoming[0]?.solarYear, 2026);
   assert.equal(upcoming[0]?.manAge, 36);
+  assert.deepEqual(
+    upcoming.map((item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`),
+    [
+      "2026-12-28 하늘 생일",
+      "2026-12-30 결혼기념일",
+      "2027-12-28 하늘 생일",
+      "2027-12-30 결혼기념일",
+    ],
+  );
+});
+
+test("upcoming list shows the rest of this year and all of next year", () => {
+  const members: FamilyMember[] = [
+    {
+      id: "m1",
+      name: "하늘",
+      kind: "person",
+      birthYear: 1990,
+      birthMonth: 1,
+      birthDay: 3,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m2",
+      name: "초코",
+      kind: "dog",
+      birthYear: 2018,
+      birthMonth: 5,
+      birthDay: 15,
+      calendarType: "lunar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m3",
+      name: "연말",
+      kind: "person",
+      birthYear: 1991,
+      birthMonth: 12,
+      birthDay: 31,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+  ];
+  const fromJanuary = upcomingOccurrences(members, [], { year: 2026, month: 1, day: 15 });
+  assert.deepEqual(
+    fromJanuary.map((item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`),
+    [
+      "2026-6-29 초코 생일",
+      "2026-12-31 연말 생일",
+      "2027-1-3 하늘 생일",
+      "2027-6-19 초코 생일",
+      "2027-12-31 연말 생일",
+    ],
+  );
+
+  const fromDecember = upcomingOccurrences(members, [], { year: 2026, month: 12, day: 29 });
+  assert.deepEqual(
+    fromDecember.map((item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`),
+    [
+      "2026-12-31 연말 생일",
+      "2027-1-3 하늘 생일",
+      "2027-6-19 초코 생일",
+      "2027-12-31 연말 생일",
+    ],
+  );
+  assert.equal(fromDecember[2]?.manAge, 8);
+  assert.equal(
+    fromDecember.every((item) => item.solarYear === 2026 || item.solarYear === 2027),
+    true,
+  );
 });
 
 test("man age increases on the birthday and D-day counts remaining days", () => {

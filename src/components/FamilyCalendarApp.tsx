@@ -118,7 +118,7 @@ export default function FamilyCalendarApp({
     [members, events, year],
   );
   const upcoming = useMemo(
-    () => upcomingOccurrences(members, events, today, 365),
+    () => upcomingOccurrences(members, events, today),
     [members, events, today],
   );
   const nextItem = upcoming[0] ?? null;
@@ -284,7 +284,7 @@ export default function FamilyCalendarApp({
             <p className="m-0 text-[18px] leading-7">
               {members.length === 0 && events.length === 0
                 ? "아직 적어 둔 생일이나 기념일이 없습니다. 아래에서 가족을 추가해 주세요."
-                : "앞으로 1년 안에 다가오는 날이 없습니다."}
+                : `${today.year}년과 ${today.year + 1}년에 다가오는 날이 없습니다.`}
             </p>
           </div>
         )}
@@ -293,7 +293,9 @@ export default function FamilyCalendarApp({
       <section className="mb-10">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">다가오는 날</h2>
-          <span className="text-sm text-[var(--muted)]">{upcoming.length}건</span>
+          <span className="text-sm text-[var(--muted)]">
+            {today.year}·{today.year + 1} · {upcoming.length}건
+          </span>
         </div>
         {upcoming.length === 0 ? (
           <p className="text-sm text-[var(--muted)]">표시할 일정이 없습니다.</p>
