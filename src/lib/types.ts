@@ -40,22 +40,3 @@ export type CalendarOccurrence = {
   memberKind?: MemberKind;
   manAge?: number;
 };
-
-export type MemberInput = {
-  name: string;
-  kind: MemberKind;
-  birthYear: number;
-  birthMonth: number;
-  birthDay: number;
-  calendarType: CalendarType;
-  isLeapMonth: boolean;
-};
-
-export type EventInput = {
-  title: string;
-  eventYear: number | null;
-  eventMonth: number;
-  eventDay: number;
-  calendarType: CalendarType;
-  isLeapMonth: boolean;
-};
