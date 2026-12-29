@@ -259,6 +259,17 @@ export function occurrencesWithinDays(
   });
 }
 
+export function nextScheduleOccurrences(
+  items: CalendarOccurrence[],
+  from: SolarDate,
+  days: number,
+): CalendarOccurrence[] {
+  const soon = occurrencesWithinDays(items, from, days);
+  if (soon.length > 0 || items.length === 0) return soon;
+  const firstDate = occurrenceDate(items[0]);
+  return items.filter((item) => compareSolar(occurrenceDate(item), firstDate) === 0);
+}
+
 export function formatSolarLabel(date: SolarDate): string {
   return `${date.year}년 ${date.month}월 ${date.day}일`;
 }

@@ -6,6 +6,7 @@ import {
   formatDday,
   manAgeOn,
   occurrencesInSolarYear,
+  nextScheduleOccurrences,
   occurrencesWithinDays,
   solarBirthdayInYear,
   upcomingOccurrences,
@@ -205,5 +206,48 @@ test("next schedule keeps every event within 30 days", () => {
   assert.deepEqual(
     soon.map((item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`),
     ["2026-12-30 결혼기념일", "2027-1-3 하늘 생일", "2027-1-28 한달뒤 생일"],
+  );
+});
+
+test("next schedule falls back to the nearest later events", () => {
+  const members: FamilyMember[] = [
+    {
+      id: "m1",
+      name: "초코",
+      kind: "dog",
+      birthYear: 2018,
+      birthMonth: 6,
+      birthDay: 19,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m2",
+      name: "같은날",
+      kind: "person",
+      birthYear: 1994,
+      birthMonth: 6,
+      birthDay: 19,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+    {
+      id: "m3",
+      name: "그다음",
+      kind: "person",
+      birthYear: 1995,
+      birthMonth: 7,
+      birthDay: 1,
+      calendarType: "solar",
+      isLeapMonth: false,
+    },
+  ];
+  const from = { year: 2026, month: 12, day: 29 };
+  const upcoming = upcomingOccurrences(members, [], from);
+  assert.deepEqual(
+    nextScheduleOccurrences(upcoming, from, 30).map(
+      (item) => `${item.solarYear}-${item.solarMonth}-${item.solarDay} ${item.title}`,
+    ),
+    ["2027-6-19 같은날 생일", "2027-6-19 초코 생일"],
   );
 });

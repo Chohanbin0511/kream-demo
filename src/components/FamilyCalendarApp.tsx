@@ -9,6 +9,7 @@ import {
   formatSolarLabel,
   monthGrid,
   occurrenceDate,
+  nextScheduleOccurrences,
   occurrencesWithinDays,
   solarKey,
   todayInSeoul,
@@ -45,9 +46,10 @@ export default function FamilyCalendarApp({
     [members, events, today],
   );
   const nextItems = useMemo(
-    () => occurrencesWithinDays(upcoming, today, 30),
+    () => nextScheduleOccurrences(upcoming, today, 30),
     [upcoming, today],
   );
+  const nextItemsWithinMonth = occurrencesWithinDays(upcoming, today, 30).length > 0;
   const selectedOccurrences = occurrences.filter(
     (item) => item.solarMonth === month && item.solarDay === selectedDay,
   );
@@ -76,13 +78,15 @@ export default function FamilyCalendarApp({
       <section className="mb-10">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">다음 일정</h2>
-          <span className="text-sm text-[var(--muted)]">30일 안 · {nextItems.length}건</span>
+          <span className="text-sm text-[var(--muted)]">
+            {nextItemsWithinMonth ? `30일 안 · ${nextItems.length}건` : `${nextItems.length}건`}
+          </span>
         </div>
         {nextItems.length === 0 ? (
           <p className="m-0 text-[18px] leading-7">
             {members.length === 0 && events.length === 0
               ? "아직 적어 둔 생일이나 기념일이 없습니다."
-              : "앞으로 30일 안에 다가오는 날이 없습니다."}
+              : `${today.year}년과 ${today.year + 1}년에 다가오는 날이 없습니다.`}
           </p>
         ) : (
           <ul className="m-0 list-none p-0">
