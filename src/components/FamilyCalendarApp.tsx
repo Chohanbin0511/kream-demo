@@ -77,13 +77,9 @@ function occurrenceDday(item: CalendarOccurrence, today: ReturnType<typeof today
 export default function FamilyCalendarApp({
   initialMembers,
   initialEvents,
-  viewerName,
-  simulated,
 }: {
   initialMembers: FamilyMember[];
   initialEvents: FamilyEvent[];
-  viewerName: string;
-  simulated: boolean;
 }) {
   const today = todayInSeoul();
   const [year, setYear] = useState(today.year);
@@ -258,8 +254,6 @@ export default function FamilyCalendarApp({
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           생일과 기념일을 적어 두면, 만 나이와 남은 날을 글로 먼저 보여 줍니다.
         </p>
-        {viewerName ? <p className="kicker mt-3">{viewerName}</p> : null}
-        {simulated ? <p className="kicker">로컬 미리보기용 임시 사용자입니다.</p> : null}
       </header>
 
       {error ? <p className="mb-4 text-sm text-[var(--mark)]">{error}</p> : null}
