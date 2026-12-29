@@ -38,7 +38,7 @@ export type CalendarOccurrence = {
   originalMonth: number;
   originalDay: number;
   memberKind?: MemberKind;
-  turningAge?: number;
+  manAge?: number;
 };
 
 export type MemberInput = {

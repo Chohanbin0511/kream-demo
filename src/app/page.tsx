@@ -15,13 +15,9 @@ export default function Home() {
 
 function CalendarFallback() {
   return (
-    <main className="calendar-shell">
-      <section className="paper-card p-6">
-        <h1 className="text-3xl" style={{ fontFamily: "var(--font-serif), serif" }}>
-          우리 가족 기념일 달력
-        </h1>
-        <p className="mt-3 text-[var(--ink-soft)]">가족 달력을 불러오는 중입니다.</p>
-      </section>
+    <main className="page">
+      <h1 className="text-3xl font-semibold">우리 가족</h1>
+      <p className="mt-3 text-[var(--muted)]">가족 기록을 불러오는 중입니다.</p>
     </main>
   );
 }
@@ -31,13 +27,9 @@ async function CalendarPage() {
   const identity = await getIdentity(await headers());
   if (!identity.verified || identity.kind !== "person") {
     return (
-      <main className="calendar-shell">
-        <section className="paper-card p-6">
-          <h1 className="text-3xl" style={{ fontFamily: "var(--font-serif), serif" }}>
-            우리 가족 기념일 달력
-          </h1>
-          <p className="mt-3 text-[var(--ink-soft)]">로그인한 뒤에 가족 달력을 볼 수 있습니다.</p>
-        </section>
+      <main className="page">
+        <h1 className="text-3xl font-semibold">우리 가족</h1>
+        <p className="mt-3 text-[var(--muted)]">로그인한 뒤에 가족 기록을 볼 수 있습니다.</p>
       </main>
     );
   }

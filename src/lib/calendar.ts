@@ -113,16 +113,50 @@ export function occurrencesInSolarYear(
   return found;
 }
 
-export function turningAge(birthYear: number, occurrenceYear: number): number {
-  return Math.max(0, occurrenceYear - birthYear);
+export function daysBetween(from: SolarDate, to: SolarDate): number {
+  const start = Date.UTC(from.year, from.month - 1, from.day);
+  const end = Date.UTC(to.year, to.month - 1, to.day);
+  return Math.round((end - start) / 86_400_000);
 }
 
-function birthdaySubtitle(member: FamilyMember, occurrenceYear: number): string {
-  const age = turningAge(member.birthYear, occurrenceYear);
+export function formatDday(days: number): string {
+  if (days === 0) return "D-Day";
+  if (days > 0) return `D-${days}`;
+  return `D+${Math.abs(days)}`;
+}
+
+export function memberBirthSolar(member: FamilyMember): SolarDate | null {
+  if (member.calendarType === "solar") {
+    return solarBirthdayInYear(member.birthYear, member.birthMonth, member.birthDay);
+  }
+  return lunarToSolar(member.birthYear, member.birthMonth, member.birthDay, member.isLeapMonth);
+}
+
+export function manAgeOn(birth: SolarDate, on: SolarDate): number {
+  let age = on.year - birth.year;
+  if (on.month < birth.month || (on.month === birth.month && on.day < birth.day)) {
+    age -= 1;
+  }
+  return Math.max(0, age);
+}
+
+export function currentManAge(member: FamilyMember, today: SolarDate): number | null {
+  const birth = memberBirthSolar(member);
+  if (!birth) return null;
+  return manAgeOn(birth, today);
+}
+
+function manAgeOnOccurrence(member: FamilyMember, occurrence: SolarDate): number {
+  const birth = memberBirthSolar(member);
+  return birth ? manAgeOn(birth, occurrence) : Math.max(0, occurrence.year - member.birthYear);
+}
+
+function birthdaySubtitle(member: FamilyMember, occurrence: SolarDate): string {
+  const age = manAgeOnOccurrence(member, occurrence);
   const calendarLabel = member.calendarType === "lunar" ? "음력" : "양력";
   const leap = member.isLeapMonth ? " 윤달" : "";
   const who = member.kind === "dog" ? "강아지" : "사람";
-  return `${who} · ${calendarLabel}${leap} ${member.birthMonth}월 ${member.birthDay}일 · ${age}살`;
+  return `${who} · ${calendarLabel}${leap} ${member.birthMonth}월 ${member.birthDay}일 · 만 ${age}세`;
 }
 
 function anniversarySubtitle(event: FamilyEvent, occurrenceYear: number): string {
@@ -156,7 +190,7 @@ export function buildOccurrences(
         sourceId: member.id,
         kind: "birthday",
         title: `${member.name} 생일`,
-        subtitle: birthdaySubtitle(member, date.year),
+        subtitle: birthdaySubtitle(member, date),
         solarYear: date.year,
         solarMonth: date.month,
         solarDay: date.day,
@@ -165,7 +199,7 @@ export function buildOccurrences(
         originalMonth: member.birthMonth,
         originalDay: member.birthDay,
         memberKind: member.kind,
-        turningAge: turningAge(member.birthYear, date.year),
+        manAge: manAgeOnOccurrence(member, date),
       });
     }
   }
@@ -227,6 +261,10 @@ export function upcomingOccurrences(
 
 export function formatSolarLabel(date: SolarDate): string {
   return `${date.year}년 ${date.month}월 ${date.day}일`;
+}
+
+export function occurrenceDate(item: { solarYear: number; solarMonth: number; solarDay: number }): SolarDate {
+  return { year: item.solarYear, month: item.solarMonth, day: item.solarDay };
 }
 
 export function weekdayLabels(): string[] {
