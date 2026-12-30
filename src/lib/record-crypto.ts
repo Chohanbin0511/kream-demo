@@ -86,7 +86,7 @@ async function loadMasterKey(): Promise<Buffer> {
   return unwrapMasterKey(saved, material);
 }
 
-export async function getMasterKey(): Promise<Buffer> {
+async function getMasterKey(): Promise<Buffer> {
   cache.masterKey ??= loadMasterKey().catch((error: unknown) => {
     cache.masterKey = undefined;
     throw error;

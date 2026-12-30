@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import {
   buildOccurrences,
@@ -651,6 +652,11 @@ export default function FamilyCalendarApp({
           </div>
         ) : null}
       </section>
+      <p className="mt-8 mb-0">
+        <Link href="/security" className="text-sm text-[var(--muted)]">
+          보안 점검 보기
+        </Link>
+      </p>
     </main>
   );
 }

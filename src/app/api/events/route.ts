@@ -1,16 +1,9 @@
 import { isSameOriginRequest, jsonPrivate, requireSession } from "@/lib/auth";
 import { FAMILY_STAGE } from "@/lib/family";
-import { countEvents, insertEvent, listEvents } from "@/lib/records";
+import { countEvents, insertEvent } from "@/lib/records";
 import { parseEventInput } from "@/lib/validation";
 
 const EVENT_LIMIT = 60;
-
-export async function GET() {
-  const ownerId = await requireSession();
-  if (typeof ownerId !== "string") return ownerId;
-  const events = await listEvents(ownerId, FAMILY_STAGE);
-  return jsonPrivate({ events });
-}
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {

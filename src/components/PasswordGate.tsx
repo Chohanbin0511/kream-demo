@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 type GateMode = "login" | "register";
@@ -94,6 +95,11 @@ export default function PasswordGate() {
           {mode === "register" ? "아이디 만들기" : "들어가기"}
         </button>
       </form>
+      <p className="mt-8 mb-0">
+        <Link href="/security" className="text-sm text-[var(--muted)]">
+          보안 점검 보기
+        </Link>
+      </p>
     </main>
   );
 }

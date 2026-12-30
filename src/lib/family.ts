@@ -1,4 +1,3 @@
-export const DEFAULT_OWNER = "chb0511";
 export const FAMILY_STAGE = "production";
 
 export function normalizeCalendarId(value: string): string | null {

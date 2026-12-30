@@ -1,16 +1,9 @@
 import { isSameOriginRequest, jsonPrivate, requireSession } from "@/lib/auth";
 import { FAMILY_STAGE } from "@/lib/family";
-import { countMembers, insertMember, listMembers } from "@/lib/records";
+import { countMembers, insertMember } from "@/lib/records";
 import { parseMemberInput } from "@/lib/validation";
 
 const MEMBER_LIMIT = 40;
-
-export async function GET() {
-  const ownerId = await requireSession();
-  if (typeof ownerId !== "string") return ownerId;
-  const members = await listMembers(ownerId, FAMILY_STAGE);
-  return jsonPrivate({ members });
-}
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
