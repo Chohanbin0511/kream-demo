@@ -6,14 +6,15 @@ const SHARE_TITLE = "우리 가족";
 const SHARE_TEXT = "마음을 남겨 주세요. 로그인 없이 편지를 쓸 수 있어요.";
 
 type ShareWriteLinkProps = {
+  ownerId: string;
   primaryLabel?: string;
 };
 
-export function ShareWriteLink({ primaryLabel = "공유하기" }: ShareWriteLinkProps) {
+export function ShareWriteLink({ ownerId, primaryLabel = "공유하기" }: ShareWriteLinkProps) {
   const [toast, setToast] = useState("");
 
   function writeUrl() {
-    return `${window.location.origin}/write`;
+    return `${window.location.origin}/write/${ownerId}`;
   }
 
   function showToast(message: string) {

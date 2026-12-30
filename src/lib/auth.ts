@@ -106,7 +106,7 @@ async function calendarAccountPasswordHash(ownerId: string): Promise<string | nu
   return rows[0]?.password_hash ?? "";
 }
 
-async function calendarAccountExists(ownerId: string): Promise<boolean> {
+export async function calendarAccountExists(ownerId: string): Promise<boolean> {
   const rows = await sql<{ id: string }>("select id from calendar_accounts where id = $1", [ownerId]);
   return rows.length > 0;
 }

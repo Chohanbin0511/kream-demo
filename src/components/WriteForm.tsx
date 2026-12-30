@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { ShareWriteLink } from "@/components/ShareWriteLink";
@@ -20,8 +19,7 @@ import {
   type Relationship,
 } from "@/lib/paper";
 
-export function WriteForm() {
-  const router = useRouter();
+export function WriteForm({ ownerId }: { ownerId: string }) {
   const [sender, setSender] = useState("");
   const [relationship, setRelationship] = useState<Relationship>("친구");
   const [font, setFont] = useState<FontId>("sans");
@@ -31,6 +29,7 @@ export function WriteForm() {
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const preview = useMemo(() => colorStyle(color), [color]);
   const canSubmit = sender.trim() !== "" && content.trim() !== "" && !saving;
@@ -45,6 +44,7 @@ export function WriteForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          ownerId,
           sender,
           relationship,
           font,
@@ -58,12 +58,23 @@ export function WriteForm() {
       if (!response.ok) {
         throw new Error(data.error ?? "메시지를 남기지 못했어요.");
       }
-      router.push("/rolling");
-      router.refresh();
+      setSaved(true);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "메시지를 남기지 못했어요.");
       setSaving(false);
     }
+  }
+
+  if (saved) {
+    return (
+      <main className="paper-shell">
+        <AppNav />
+        <section className="paper-card px-6 py-16 text-center">
+          <p className="hand-title text-4xl">마음을 붙였어요</p>
+          <p className="mt-3 text-[var(--muted)]">편지는 이 롤링페이퍼 주인만 볼 수 있어요.</p>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -71,10 +82,10 @@ export function WriteForm() {
       <AppNav />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link href="/rolling" className="text-sm text-[var(--muted)]">
-          ← 롤링페이퍼로 돌아가기
+          ← 내 롤링페이퍼
         </Link>
         <div className="flex flex-wrap gap-2">
-          <ShareWriteLink primaryLabel="이 링크 공유" />
+          <ShareWriteLink ownerId={ownerId} primaryLabel="이 링크 공유" />
         </div>
       </div>
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">

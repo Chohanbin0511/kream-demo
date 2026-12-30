@@ -1,5 +1,5 @@
-import { WriteForm } from "@/components/WriteForm";
+import { redirect } from "next/navigation";
 
 export default function WritePage() {
-  return <WriteForm />;
+  redirect("/write/chb0511");
 }

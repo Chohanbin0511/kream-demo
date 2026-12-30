@@ -43,8 +43,8 @@ export default function PasswordGate() {
         </h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           {mode === "register"
-            ? "새 아이디를 만들 때 입력한 비밀번호가 그 아이디의 비밀번호가 됩니다. 이미 있는 아이디는 만들 수 없습니다."
-            : "아이디와 그 아이디의 비밀번호를 입력하면 그 캘린더만 보입니다."}
+            ? "새 아이디를 만들면 그 아이디만의 캘린더와 롤링페이퍼가 생깁니다. 입력한 비밀번호가 그 아이디의 비밀번호가 되고, 이미 있는 아이디는 만들 수 없습니다."
+            : "아이디와 그 아이디의 비밀번호를 입력하면 그 아이디의 캘린더와 롤링페이퍼가 보입니다."}
         </p>
       </header>
       <div className="mb-5 flex gap-2">

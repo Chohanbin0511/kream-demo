@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { AppNav } from "@/components/AppNav";
 import { PaperWall } from "@/components/PaperWall";
+import PasswordGate from "@/components/PasswordGate";
+import { getSessionOwner } from "@/lib/auth";
 import { listMessages, listReactions } from "@/lib/messages";
 
 export default function RollingPage() {
@@ -23,6 +25,9 @@ function RollingFallback() {
 
 async function RollingWall() {
   await connection();
-  const [messages, reactions] = await Promise.all([listMessages(), listReactions()]);
-  return <PaperWall initialMessages={messages} initialReactions={reactions} />;
+  const ownerId = await getSessionOwner();
+  if (!ownerId) return <PasswordGate />;
+
+  const [messages, reactions] = await Promise.all([listMessages(ownerId), listReactions(ownerId)]);
+  return <PaperWall ownerId={ownerId} initialMessages={messages} initialReactions={reactions} />;
 }
