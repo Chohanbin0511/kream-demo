@@ -1,39 +1,29 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { AppNav } from "@/components/AppNav";
-import FamilyCalendarApp from "@/components/FamilyCalendarApp";
+import { HomeMenu } from "@/components/HomeMenu";
 import PasswordGate from "@/components/PasswordGate";
 import { getSessionOwner } from "@/lib/auth";
-import { FAMILY_STAGE } from "@/lib/family";
-import { listEvents, listMembers } from "@/lib/records";
 
 export default function Home() {
   return (
-    <Suspense fallback={<CalendarFallback />}>
-      <CalendarPage />
+    <Suspense fallback={<HomeFallback />}>
+      <HomePage />
     </Suspense>
   );
 }
 
-function CalendarFallback() {
+function HomeFallback() {
   return (
     <main className="page">
-      <AppNav />
       <h1 className="text-3xl font-semibold">우리 가족</h1>
-      <p className="mt-3 text-[var(--muted)]">가족 기록을 불러오는 중입니다.</p>
+      <p className="mt-3 text-[var(--muted)]">화면을 불러오는 중입니다.</p>
     </main>
   );
 }
 
-async function CalendarPage() {
+async function HomePage() {
   await connection();
   const ownerId = await getSessionOwner();
   if (!ownerId) return <PasswordGate />;
-
-  const [members, events] = await Promise.all([
-    listMembers(ownerId, FAMILY_STAGE),
-    listEvents(ownerId, FAMILY_STAGE),
-  ]);
-
-  return <FamilyCalendarApp ownerId={ownerId} initialMembers={members} initialEvents={events} />;
+  return <HomeMenu ownerId={ownerId} />;
 }

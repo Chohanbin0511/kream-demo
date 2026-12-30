@@ -50,7 +50,7 @@ async function SecurityReport() {
         ))}
       </ul>
       <p className="mt-8 mb-0">
-        <Link href="/" className="plain-btn inline-block no-underline">
+        <Link href="/calendar" className="plain-btn inline-block no-underline">
           캘린더로 돌아가기
         </Link>
       </p>

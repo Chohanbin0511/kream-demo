@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { AppNav } from "@/components/AppNav";
 
 type GateMode = "login" | "register";
 
 export default function PasswordGate() {
+  const router = useRouter();
   const [mode, setMode] = useState<GateMode>("login");
   const [calendarId, setCalendarId] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +26,8 @@ export default function PasswordGate() {
       });
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) throw new Error(data?.error ?? "들어가지 못했습니다.");
-      window.location.reload();
+      router.push("/");
+      router.refresh();
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "들어가지 못했습니다.");
     } finally {
@@ -35,7 +37,6 @@ export default function PasswordGate() {
 
   return (
     <main className="page">
-      <AppNav />
       <header className="mb-8">
         <p className="kicker">우리 가족</p>
         <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">
