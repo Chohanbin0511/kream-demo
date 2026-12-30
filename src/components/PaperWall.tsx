@@ -6,7 +6,7 @@ import { AppNav } from "@/components/AppNav";
 import { MessageCard } from "@/components/MessageCard";
 import { MessageModal } from "@/components/MessageModal";
 import { ShareWriteLink } from "@/components/ShareWriteLink";
-import type { PaperMessage, PaperReaction } from "@/lib/paper";
+import { RELATIONSHIPS, type PaperMessage, type PaperReaction, type Relationship } from "@/lib/paper";
 
 type PaperPayload = {
   messages: PaperMessage[];
@@ -29,8 +29,10 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
   const [messages, setMessages] = useState<PaperMessage[]>(initialMessages);
   const [reactions, setReactions] = useState<PaperReaction[]>(initialReactions);
   const [selected, setSelected] = useState<PaperMessage | null>(null);
+  const [filter, setFilter] = useState<Relationship | "전체">("전체");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const visibleMessages = filter === "전체" ? messages : messages.filter((message) => message.relationship === filter);
 
   const load = useCallback(async () => {
     try {
@@ -135,11 +137,39 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
           <p className="mt-3 text-[var(--muted)]">링크를 보내면 첫 메시지가 여기에 모입니다.</p>
         </section>
       ) : (
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {messages.map((message) => (
-            <MessageCard key={message.id} message={message} onOpen={setSelected} />
-          ))}
-        </section>
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            <button type="button" className="chip" data-active={filter === "전체"} onClick={() => setFilter("전체")}>
+              전체
+            </button>
+            {RELATIONSHIPS.map((item) => (
+              <button key={item} type="button" className="chip" data-active={filter === item} onClick={() => setFilter(item)}>
+                {item}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="chip"
+              onClick={() => {
+                const pool = visibleMessages.length > 0 ? visibleMessages : messages;
+                setSelected(pool[Math.floor(Math.random() * pool.length)] ?? null);
+              }}
+            >
+              한 장 뽑기
+            </button>
+          </div>
+          {visibleMessages.length === 0 ? (
+            <section className="paper-card px-6 py-12 text-center">
+              <p className="m-0 text-[var(--muted)]">이 관계로 남긴 메시지가 아직 없어요.</p>
+            </section>
+          ) : (
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleMessages.map((message) => (
+                <MessageCard key={message.id} message={message} onOpen={setSelected} />
+              ))}
+            </section>
+          )}
+        </>
       )}
 
       <MessageModal message={selected} onClose={() => setSelected(null)} />

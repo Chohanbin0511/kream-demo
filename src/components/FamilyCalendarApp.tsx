@@ -280,6 +280,17 @@ export default function FamilyCalendarApp({
       {error ? <p className="mb-4 text-sm text-[var(--mark)]">{error}</p> : null}
 
       <section className="panel mb-4 p-5">
+        <p className="kicker">오늘</p>
+        <h2 className="mt-1 mb-2 text-xl font-semibold">오늘 해볼 것</h2>
+        <p className="mt-0 mb-4 text-[15px] leading-6 text-[var(--muted)]">
+          가까운 생일이나 기념일이 있으면, 오늘 화면에서 질문과 활동을 같이 볼 수 있습니다.
+        </p>
+        <Link href="/today" className="ghost-btn">
+          오늘 화면 열기
+        </Link>
+      </section>
+
+      <section className="panel mb-4 p-5">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">다음 일정</h2>
           <span className="text-sm text-[var(--muted)]">
