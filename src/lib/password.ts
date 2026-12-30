@@ -14,6 +14,10 @@ function scrypt(password: string, salt: Buffer, keyLength: number, n: number, r:
   });
 }
 
+export async function deriveKey(password: string, salt: Buffer): Promise<Buffer> {
+  return scrypt(password, salt, KEY_LENGTH, SCRYPT_N, SCRYPT_R, SCRYPT_P);
+}
+
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
   const hash = await scrypt(password, salt, KEY_LENGTH, SCRYPT_N, SCRYPT_R, SCRYPT_P);
