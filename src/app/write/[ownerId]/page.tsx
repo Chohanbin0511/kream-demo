@@ -2,13 +2,17 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { WriteForm } from "@/components/WriteForm";
+import { isOccasion, type Occasion } from "@/lib/content";
 import { normalizeCalendarId } from "@/lib/family";
 import { paperAccountExists } from "@/lib/messages";
 
-export default function OwnerWritePage({ params }: PageProps<"/write/[ownerId]">) {
+export default function OwnerWritePage({
+  params,
+  searchParams,
+}: PageProps<"/write/[ownerId]">) {
   return (
     <Suspense fallback={<WriteFallback />}>
-      <OwnerWriteForm params={params} />
+      <OwnerWriteForm params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -21,10 +25,25 @@ function WriteFallback() {
   );
 }
 
-async function OwnerWriteForm({ params }: { params: PageProps<"/write/[ownerId]">["params"] }) {
+async function OwnerWriteForm({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/write/[ownerId]">["params"];
+  searchParams: PageProps<"/write/[ownerId]">["searchParams"];
+}) {
   await connection();
   const { ownerId: rawOwnerId } = await params;
+  const query = await searchParams;
   const ownerId = normalizeCalendarId(rawOwnerId);
   if (!ownerId || !(await paperAccountExists(ownerId))) notFound();
-  return <WriteForm ownerId={ownerId} />;
+  const occasionValue = typeof query.occasion === "string" ? query.occasion : "";
+  const initialOccasion: Occasion | undefined = isOccasion(occasionValue) ? occasionValue : undefined;
+  return (
+    <WriteForm
+      ownerId={ownerId}
+      initialPrompt={query.prompt === "today"}
+      initialOccasion={initialOccasion}
+    />
+  );
 }

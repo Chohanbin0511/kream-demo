@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { ShareWriteLink } from "@/components/ShareWriteLink";
+import { OCCASIONS, phrasesFor, promptForDate, type Occasion } from "@/lib/content";
 import {
   AVATARS,
   COLORS,
@@ -9,7 +10,6 @@ import {
   MAX_CONTENT,
   MAX_SENDER,
   RELATIONSHIPS,
-  SUGGESTED_LINES,
   colorStyle,
   fontFamily,
   type Avatar,
@@ -18,19 +18,30 @@ import {
   type Relationship,
 } from "@/lib/paper";
 
-export function WriteForm({ ownerId }: { ownerId: string }) {
+export function WriteForm({
+  ownerId,
+  initialPrompt = false,
+  initialOccasion,
+}: {
+  ownerId: string;
+  initialPrompt?: boolean;
+  initialOccasion?: Occasion;
+}) {
   const [sender, setSender] = useState("");
   const [relationship, setRelationship] = useState<Relationship>("친구");
+  const [occasion, setOccasion] = useState<Occasion>(initialOccasion ?? "그냥");
   const [font, setFont] = useState<FontId>("sans");
   const [color, setColor] = useState<ColorId>("cream");
   const [avatar, setAvatar] = useState<Avatar>("😊");
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(initialPrompt ? promptForDate() : "");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const preview = useMemo(() => colorStyle(color), [color]);
+  const prompt = useMemo(() => promptForDate(), []);
+  const phrases = phrasesFor(occasion);
   const canSubmit = sender.trim() !== "" && content.trim() !== "" && !saving;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -133,9 +144,29 @@ export function WriteForm({ ownerId }: { ownerId: string }) {
             ))}
           </div>
 
+          <p className="mt-6 text-sm font-medium">오늘의 질문</p>
+          <button type="button" className="chip mt-2" data-active={content === prompt} onClick={() => setContent(prompt)}>
+            {prompt}
+          </button>
+
+          <p className="mt-6 text-sm font-medium">상황</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {OCCASIONS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setOccasion(item)}
+                className="chip"
+                data-active={occasion === item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
           <p className="mt-6 text-sm font-medium">추천 문구</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {SUGGESTED_LINES.map((line) => (
+            {phrases.map((line) => (
               <button
                 key={line}
                 type="button"

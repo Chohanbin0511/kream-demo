@@ -172,11 +172,12 @@ button {
 }
 
 .app-nav {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 0 0 24px;
   padding: 4px;
-  border-radius: 980px;
+  border-radius: 22px;
   background: #e8e8ed;
 }
 

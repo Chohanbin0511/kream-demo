@@ -12,9 +12,11 @@ import {
 type MessageModalProps = {
   message: PaperMessage | null;
   onClose: () => void;
+  onDelete?: (id: number) => void;
+  deleting?: boolean;
 };
 
-export function MessageModal({ message, onClose }: MessageModalProps) {
+export function MessageModal({ message, onClose, onDelete, deleting = false }: MessageModalProps) {
   useEffect(() => {
     if (!message) return;
     const onKey = (event: KeyboardEvent) => {
@@ -70,6 +72,16 @@ export function MessageModal({ message, onClose }: MessageModalProps) {
           {message.content}
         </p>
         <p className="mt-6 text-sm opacity-70">{formatPaperDate(message.createdAt)}</p>
+        {onDelete ? (
+          <button
+            type="button"
+            className="ghost-btn mt-4"
+            disabled={deleting}
+            onClick={() => onDelete(message.id)}
+          >
+            {deleting ? "지우는 중..." : "이 메시지 지우기"}
+          </button>
+        ) : null}
       </article>
     </div>
   );

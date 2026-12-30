@@ -17,16 +17,6 @@ export const COLORS = [
   { id: "lilac", label: "그레이", bg: "#eeeef2", ink: "#2c2c31" },
 ] as const;
 
-export const SUGGESTED_LINES = [
-  "요즘 잘 지내지? 생각나서 남겨.",
-  "항상 응원할게. 무리하지 마.",
-  "같이 있어서 든든했어.",
-  "생일 축하해. 맛있는 거 많이 먹어.",
-  "힘들면 연락해. 내가 들을게.",
-  "너랑 있으면 그냥 편해.",
-  "올해도 건강하고, 하고 싶은 거 해.",
-  "다음에 만나면 밥 먹자.",
-] as const;
 export type ColorId = (typeof COLORS)[number]["id"];
 
 export const AVATARS = ["😊", "🐻", "🐰", "🐱", "🐶", "🦊", "🐼", "🐥", "🌸", "⭐"] as const;

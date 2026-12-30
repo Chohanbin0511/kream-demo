@@ -1,0 +1,40 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { AppNav } from "@/components/AppNav";
+import PasswordGate from "@/components/PasswordGate";
+import { PlayBoard } from "@/components/PlayBoard";
+import { getSessionOwner } from "@/lib/auth";
+import { FAMILY_STAGE } from "@/lib/family";
+import { listMessages } from "@/lib/messages";
+import { listMembers } from "@/lib/records";
+
+export default function PlayRoute() {
+  return (
+    <Suspense fallback={<PlayFallback />}>
+      <PlayPage />
+    </Suspense>
+  );
+}
+
+function PlayFallback() {
+  return (
+    <main className="page">
+      <AppNav />
+      <h1 className="text-3xl font-semibold">같이 놀기</h1>
+      <p className="mt-3 text-[var(--muted)]">놀이 화면을 불러오는 중입니다.</p>
+    </main>
+  );
+}
+
+async function PlayPage() {
+  await connection();
+  const ownerId = await getSessionOwner();
+  if (!ownerId) return <PasswordGate />;
+
+  const [members, messages] = await Promise.all([
+    listMembers(ownerId, FAMILY_STAGE),
+    listMessages(ownerId),
+  ]);
+
+  return <PlayBoard members={members} messages={messages} />;
+}

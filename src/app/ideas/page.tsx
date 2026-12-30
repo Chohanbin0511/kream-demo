@@ -1,0 +1,31 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { AppNav } from "@/components/AppNav";
+import { IdeasBoard } from "@/components/IdeasBoard";
+import PasswordGate from "@/components/PasswordGate";
+import { getSessionOwner } from "@/lib/auth";
+
+export default function IdeasRoute() {
+  return (
+    <Suspense fallback={<IdeasFallback />}>
+      <IdeasPage />
+    </Suspense>
+  );
+}
+
+function IdeasFallback() {
+  return (
+    <main className="page">
+      <AppNav />
+      <h1 className="text-3xl font-semibold">해볼 거리</h1>
+      <p className="mt-3 text-[var(--muted)]">콘텐츠를 불러오는 중입니다.</p>
+    </main>
+  );
+}
+
+async function IdeasPage() {
+  await connection();
+  const ownerId = await getSessionOwner();
+  if (!ownerId) return <PasswordGate />;
+  return <IdeasBoard />;
+}
