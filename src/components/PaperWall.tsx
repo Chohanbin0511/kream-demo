@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { MessageCard } from "@/components/MessageCard";
+import { MessageModal } from "@/components/MessageModal";
+import type { PaperMessage, PaperReaction } from "@/lib/paper";
+
+type PaperPayload = {
+  messages: PaperMessage[];
+  reactions: PaperReaction[];
+};
+
+export function PaperWall() {
+  const [messages, setMessages] = useState<PaperMessage[]>([]);
+  const [reactions, setReactions] = useState<PaperReaction[]>([]);
+  const [selected, setSelected] = useState<PaperMessage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const response = await fetch("/api/messages", { cache: "no-store" });
+      if (!response.ok) throw new Error("load failed");
+      const data = (await response.json()) as PaperPayload;
+      setMessages(data.messages);
+      setReactions(data.reactions);
+    } catch {
+      setError("롤링페이퍼를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function copyShareLink() {
+    const url = `${window.location.origin}/write`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setToast("작성 링크를 복사했어요.");
+    } catch {
+      setToast(url);
+    }
+    window.setTimeout(() => setToast(""), 2200);
+  }
+
+  async function react(emoji: string) {
+    setReactions((current) =>
+      current.map((reaction) =>
+        reaction.emoji === emoji ? { ...reaction, count: reaction.count + 1 } : reaction,
+      ),
+    );
+    const response = await fetch("/api/reactions", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ emoji }),
+    });
+    if (!response.ok) {
+      await load();
+      return;
+    }
+    const data = (await response.json()) as { reactions: PaperReaction[] };
+    setReactions(data.reactions);
+  }
+
+  return (
+    <main className="paper-shell">
+      <header className="paper-card mb-6 p-6 sm:p-8">
+        <p className="text-sm tracking-[0.2em] text-[var(--muted)]">ROLLING PAPER</p>
+        <h1 className="hand-title mt-2 text-5xl sm:text-6xl">롤링페이퍼</h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-7 text-[var(--muted)]">
+          링크를 받은 사람이 마음을 남기면, 편지가 여기에 모여요. 카드를 누르면 전체 내용을 읽을 수 있습니다.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void copyShareLink()}
+            className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white hover:bg-[var(--accent-dark)]"
+          >
+            작성 링크 복사
+          </button>
+          <Link
+            href="/write"
+            className="rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-medium"
+          >
+            나도 마음 남기기
+          </Link>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="mr-2 text-sm text-[var(--muted)]">메시지 {messages.length}장</span>
+          {reactions.map((reaction) => (
+            <button
+              key={reaction.emoji}
+              type="button"
+              onClick={() => void react(reaction.emoji)}
+              className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-sm"
+            >
+              {reaction.emoji} {reaction.count}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {loading ? (
+        <p className="px-2 text-[var(--muted)]">편지를 모으는 중이에요.</p>
+      ) : error ? (
+        <p className="px-2 text-[var(--accent-dark)]">{error}</p>
+      ) : messages.length === 0 ? (
+        <section className="paper-card px-6 py-16 text-center">
+          <p className="hand-title text-4xl">아직 도착한 마음이 없어요</p>
+          <p className="mt-3 text-[var(--muted)]">작성 링크를 보내면 첫 편지가 여기에 붙습니다.</p>
+        </section>
+      ) : (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {messages.map((message) => (
+            <MessageCard key={message.id} message={message} onOpen={setSelected} />
+          ))}
+        </section>
+      )}
+
+      <MessageModal message={selected} onClose={() => setSelected(null)} />
+      {toast ? (
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#3d2f24] px-4 py-2 text-sm text-white">
+          {toast}
+        </div>
+      ) : null}
+    </main>
+  );
+}

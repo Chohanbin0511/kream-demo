@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6efe4;
+  --ink: #3d2f24;
+  --muted: #7a6758;
+  --card: #fffaf3;
+  --line: #eadfce;
+  --accent: #c45c4a;
+  --accent-dark: #9d4335;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-hand: var(--font-hand);
+  --font-round: var(--font-round);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.7), transparent 32%),
+    linear-gradient(180deg, #f8f1e6 0%, #efe3d2 100%);
+  font-family: var(--font-sans), "Noto Sans KR", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.paper-shell {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 64px;
+}
+
+.paper-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(92, 64, 40, 0.08);
+}
+
+.note-card {
+  min-height: 240px;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 10px 24px rgba(80, 52, 28, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.note-card:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: 0 16px 30px rgba(80, 52, 28, 0.16);
+}
+
+.hand-title {
+  font-family: var(--font-hand), cursive;
+}
