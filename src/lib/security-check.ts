@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { decryptBytes, encryptBytes } from "./record-cipher";
+import { ensureEncryptedMessages } from "./messages";
 import { ensureEncryptedRecords } from "./record-crypto";
 import { sql } from "./db";
 
@@ -16,6 +17,7 @@ function allMatch<T>(rows: T[], predicate: (row: T) => boolean): boolean {
 
 export async function runSecurityChecks(): Promise<SecurityCheck[]> {
   await ensureEncryptedRecords();
+  await ensureEncryptedMessages();
 
   const members = await sql<{
     name: string;
@@ -37,6 +39,15 @@ export async function runSecurityChecks(): Promise<SecurityCheck[]> {
   );
   const cryptoRows = await sql<{ wrapped_key: string }>("select wrapped_key from app_crypto");
   const sessions = await sql<{ token_hash: string }>("select token_hash from auth_sessions");
+  const paperMessages = await sql<{
+    sender: string;
+    content: string;
+    relationship: string;
+    font: string;
+    color: string;
+    avatar: string;
+    secret: string | null;
+  }>("select sender, content, relationship, font, color, avatar, secret from messages");
 
   const sample = "보안점검-샘플";
   const sampleKey = randomBytes(32);
@@ -72,6 +83,20 @@ export async function runSecurityChecks(): Promise<SecurityCheck[]> {
   const keyWrapped = wrappedKey.startsWith("v1.") && wrappedKey.length > 40;
   const sessionsHashed =
     sessions.length === 0 || allMatch(sessions, (row) => /^[0-9a-f]{64}$/.test(row.token_hash));
+  const paperEncrypted = allMatch(
+    paperMessages,
+    (row) => typeof row.secret === "string" && row.secret.startsWith("v1."),
+  );
+  const paperPlaintextCleared = allMatch(
+    paperMessages,
+    (row) =>
+      row.sender === "" &&
+      row.content === "" &&
+      row.relationship === "encrypted" &&
+      row.font === "encrypted" &&
+      row.color === "encrypted" &&
+      row.avatar === "encrypted",
+  );
 
   return [
     {
@@ -115,6 +140,18 @@ export async function runSecurityChecks(): Promise<SecurityCheck[]> {
       title: "로그인 기록 보호",
       detail: "로그인 토큰이 해시로만 저장되는지 확인합니다.",
       passed: sessionsHashed,
+    },
+    {
+      id: "paper",
+      title: "롤링페이퍼 암호화",
+      detail: "이름과 편지 내용이 암호문으로 저장되어 있는지 확인합니다.",
+      passed: paperEncrypted,
+    },
+    {
+      id: "paper-plaintext",
+      title: "롤링페이퍼 평문 칸 비움",
+      detail: "데이터베이스의 이름·내용 칸에 원래 값이 남아 있지 않은지 확인합니다.",
+      passed: paperPlaintextCleared,
     },
   ];
 }

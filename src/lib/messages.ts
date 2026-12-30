@@ -1,5 +1,10 @@
 import { sql } from "./db";
 import {
+  decryptRecord,
+  encryptRecord,
+  ensureEncryptedRecords,
+} from "./record-crypto";
+import {
   MAX_CONTENT,
   MAX_MESSAGES,
   MAX_SENDER,
@@ -8,10 +13,23 @@ import {
   isFontId,
   isReactionEmoji,
   isRelationship,
+  type Avatar,
+  type ColorId,
+  type FontId,
   type PaperMessage,
   type PaperReaction,
   type ReactionEmoji,
+  type Relationship,
 } from "./paper";
+
+type MessageSecret = {
+  sender: string;
+  relationship: Relationship;
+  content: string;
+  font: FontId;
+  color: ColorId;
+  avatar: Avatar;
+};
 
 type MessageRow = {
   id: string | number;
@@ -21,6 +39,7 @@ type MessageRow = {
   font: string;
   color: string;
   avatar: string;
+  secret: string | null;
   created_at: Date | string;
 };
 
@@ -29,40 +48,113 @@ type ReactionRow = {
   count: number;
 };
 
+const paperCache = globalThis as unknown as { encryptedPaper?: Promise<void> };
+
 function toIso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
-function mapMessage(row: MessageRow): PaperMessage | null {
+function messageAad(id: string | number): string {
+  return `message:${id}`;
+}
+
+function parseSecret(value: MessageSecret): MessageSecret | null {
   if (
-    !isRelationship(row.relationship) ||
-    !isFontId(row.font) ||
-    !isColorId(row.color) ||
-    !isAvatar(row.avatar)
+    typeof value.sender !== "string" ||
+    typeof value.content !== "string" ||
+    !isRelationship(value.relationship) ||
+    !isFontId(value.font) ||
+    !isColorId(value.color) ||
+    !isAvatar(value.avatar)
   ) {
     return null;
   }
+  return value;
+}
+
+async function mapMessage(row: MessageRow): Promise<PaperMessage | null> {
+  if (!row.secret) return null;
+  const secret = parseSecret(await decryptRecord<MessageSecret>(messageAad(row.id), row.secret));
+  if (!secret) return null;
   return {
     id: Number(row.id),
-    sender: row.sender,
-    relationship: row.relationship,
-    content: row.content,
-    font: row.font,
-    color: row.color,
-    avatar: row.avatar,
+    sender: secret.sender,
+    relationship: secret.relationship,
+    content: secret.content,
+    font: secret.font,
+    color: secret.color,
+    avatar: secret.avatar,
     createdAt: toIso(row.created_at),
   };
 }
 
-export async function listMessages(): Promise<PaperMessage[]> {
+async function encryptExistingMessages(): Promise<void> {
+  await ensureEncryptedRecords();
   const rows = await sql<MessageRow>(
-    `select id, sender, relationship, content, font, color, avatar, created_at
+    `select id, sender, relationship, content, font, color, avatar, secret, created_at
+     from messages`,
+  );
+
+  for (const row of rows) {
+    if (row.secret) {
+      if (row.sender !== "" || row.content !== "") {
+        await sql(
+          `update messages
+           set sender = '', relationship = 'encrypted', content = '',
+               font = 'encrypted', color = 'encrypted', avatar = 'encrypted'
+           where id = $1`,
+          [row.id],
+        );
+      }
+      continue;
+    }
+
+    if (
+      !isRelationship(row.relationship) ||
+      !isFontId(row.font) ||
+      !isColorId(row.color) ||
+      !isAvatar(row.avatar)
+    ) {
+      continue;
+    }
+
+    const secret = await encryptRecord(messageAad(row.id), {
+      sender: row.sender,
+      relationship: row.relationship,
+      content: row.content,
+      font: row.font,
+      color: row.color,
+      avatar: row.avatar,
+    });
+    await sql(
+      `update messages
+       set secret = $2, sender = '', relationship = 'encrypted', content = '',
+           font = 'encrypted', color = 'encrypted', avatar = 'encrypted'
+       where id = $1 and secret is null`,
+      [row.id, secret],
+    );
+  }
+}
+
+export async function ensureEncryptedMessages(): Promise<void> {
+  paperCache.encryptedPaper ??= encryptExistingMessages().catch((error: unknown) => {
+    paperCache.encryptedPaper = undefined;
+    throw error;
+  });
+  await paperCache.encryptedPaper;
+}
+
+export async function listMessages(): Promise<PaperMessage[]> {
+  await ensureEncryptedMessages();
+  const rows = await sql<MessageRow>(
+    `select id, sender, relationship, content, font, color, avatar, secret, created_at
      from messages
      order by created_at desc
      limit $1`,
     [MAX_MESSAGES],
   );
-  return rows.map(mapMessage).filter((message): message is PaperMessage => message !== null);
+  const messages = await Promise.all(rows.map(mapMessage));
+  return messages.filter((message): message is PaperMessage => message !== null);
 }
 
 export async function listReactions(): Promise<PaperReaction[]> {
@@ -103,18 +195,38 @@ export async function createMessage(input: NewMessageInput): Promise<PaperMessag
     throw new Error("선택한 스타일을 다시 확인해 주세요.");
   }
 
+  await ensureEncryptedMessages();
   const countRows = await sql<{ count: string | number }>("select count(*)::int as count from messages");
   if (Number(countRows[0]?.count ?? 0) >= MAX_MESSAGES) {
     throw new Error("롤링페이퍼가 가득 찼어요.");
   }
 
-  const rows = await sql<MessageRow>(
+  const inserted = await sql<{ id: string | number; created_at: Date | string }>(
     `insert into messages (sender, relationship, content, font, color, avatar)
-     values ($1, $2, $3, $4, $5, $6)
-     returning id, sender, relationship, content, font, color, avatar, created_at`,
-    [sender, relationship, content, font, color, avatar],
+     values ('', 'encrypted', '', 'encrypted', 'encrypted', 'encrypted')
+     returning id, created_at`,
   );
-  const created = rows[0] ? mapMessage(rows[0]) : null;
+  const createdRow = inserted[0];
+  if (!createdRow) {
+    throw new Error("메시지를 저장하지 못했어요.");
+  }
+
+  const secret = await encryptRecord(messageAad(createdRow.id), {
+    sender,
+    relationship,
+    content,
+    font,
+    color,
+    avatar,
+  });
+  const rows = await sql<MessageRow>(
+    `update messages
+     set secret = $2
+     where id = $1
+     returning id, sender, relationship, content, font, color, avatar, secret, created_at`,
+    [createdRow.id, secret],
+  );
+  const created = rows[0] ? await mapMessage(rows[0]) : null;
   if (!created) {
     throw new Error("메시지를 저장하지 못했어요.");
   }

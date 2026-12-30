@@ -17,3 +17,11 @@ test("encrypted records reject a different key or record id", () => {
   assert.throws(() => decryptBytes(randomBytes(32), packed, "member:1"));
   assert.throws(() => decryptBytes(key, packed, "member:2"));
 });
+
+test("encrypted rolling paper messages hide the original text", () => {
+  const key = randomBytes(32);
+  const packed = encryptBytes(key, Buffer.from("민수 고마워", "utf8"), "message:1");
+  assert.equal(packed.includes("민수"), false);
+  assert.equal(packed.includes("고마워"), false);
+  assert.equal(decryptBytes(key, packed, "message:1").toString("utf8"), "민수 고마워");
+});
