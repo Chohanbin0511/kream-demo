@@ -147,6 +147,26 @@ body:has(.paper-shell) {
   color: #fff;
 }
 
+.menu-choice {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 18px 16px;
+  text-decoration: none;
+}
+
+.menu-choice strong {
+  font-size: 20px;
+}
+
+.menu-choice span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .paper-shell {
   --paper: #f6efe4;
   --ink: #3d2f24;

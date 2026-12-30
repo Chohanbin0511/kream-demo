@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
-import { AppNav } from "@/components/AppNav";
 import { ShareWriteLink } from "@/components/ShareWriteLink";
 import {
   AVATARS,
@@ -68,7 +66,6 @@ export function WriteForm({ ownerId }: { ownerId: string }) {
   if (saved) {
     return (
       <main className="paper-shell">
-        <AppNav />
         <section className="paper-card px-6 py-16 text-center">
           <p className="hand-title text-4xl">마음을 붙였어요</p>
           <p className="mt-3 text-[var(--muted)]">편지는 이 롤링페이퍼 주인만 볼 수 있어요.</p>
@@ -79,11 +76,7 @@ export function WriteForm({ ownerId }: { ownerId: string }) {
 
   return (
     <main className="paper-shell">
-      <AppNav />
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/rolling" className="text-sm text-[var(--muted)]">
-          ← 내 롤링페이퍼
-        </Link>
+      <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap gap-2">
           <ShareWriteLink ownerId={ownerId} primaryLabel="이 링크 공유" />
         </div>
