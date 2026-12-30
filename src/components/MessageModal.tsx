@@ -79,7 +79,7 @@ export function MessageModal({ message, onClose, onDelete, deleting = false }: M
             disabled={deleting}
             onClick={() => onDelete(message.id)}
           >
-            {deleting ? "지우는 중..." : "이 메시지 지우기"}
+            {deleting ? "지우는 중..." : "이 말 지우기"}
           </button>
         ) : null}
       </article>

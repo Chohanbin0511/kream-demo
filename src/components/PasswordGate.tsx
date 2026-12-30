@@ -25,11 +25,11 @@ export default function PasswordGate() {
         body: JSON.stringify({ calendarId, password }),
       });
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      if (!response.ok) throw new Error(data?.error ?? "들어가지 못했습니다.");
+      if (!response.ok) throw new Error(data?.error ?? "들어가지 못했어요. 다시 시도해 주세요.");
       router.push("/");
       router.refresh();
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "들어가지 못했습니다.");
+      setError(loginError instanceof Error ? loginError.message : "들어가지 못했어요. 다시 시도해 주세요.");
     } finally {
       setSaving(false);
     }
@@ -40,12 +40,12 @@ export default function PasswordGate() {
       <header className="mb-8">
         <p className="kicker">우리 가족</p>
         <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">
-          {mode === "register" ? "새 아이디 만들기" : "아이디로 들어가기"}
+          {mode === "register" ? "처음이면 여기서 시작해요" : "우리 가족 들어와요"}
         </h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           {mode === "register"
-            ? "새 아이디를 만들면 그 아이디만의 캘린더와 롤링페이퍼가 생깁니다. 입력한 비밀번호가 그 아이디의 비밀번호가 되고, 이미 있는 아이디는 만들 수 없습니다."
-            : "아이디와 그 아이디의 비밀번호를 입력하면 그 아이디의 캘린더와 롤링페이퍼가 보입니다."}
+            ? "아이디를 만들면 나만의 캘린더와 롤링페이퍼가 생겨요. 비밀번호는 만들 때 정한 걸로 들어오면 돼요."
+            : "아이디와 비밀번호만 넣으면 캘린더와 받은 메시지가 열려요."}
         </p>
       </header>
       <div className="mb-5 flex gap-2">
@@ -58,7 +58,7 @@ export default function PasswordGate() {
             setError("");
           }}
         >
-          들어가기
+          로그인
         </button>
         <button
           type="button"
@@ -69,7 +69,7 @@ export default function PasswordGate() {
             setError("");
           }}
         >
-          새 아이디 만들기
+          처음이에요
         </button>
       </div>
       <form className="panel space-y-4 p-5" onSubmit={submit}>
@@ -80,8 +80,9 @@ export default function PasswordGate() {
             autoComplete="username"
             value={calendarId}
             onChange={(event) => setCalendarId(event.target.value)}
-            placeholder="영문, 숫자, 밑줄"
+            placeholder="아이디를 적어 주세요"
           />
+          <span className="mt-2 block text-sm">영문, 숫자, 밑줄로 3자 이상이면 돼요.</span>
         </label>
         <label className="block text-sm text-[var(--muted)]">
           비밀번호
@@ -91,16 +92,23 @@ export default function PasswordGate() {
             autoComplete={mode === "register" ? "new-password" : "current-password"}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            placeholder={mode === "register" ? "4자 이상 적어 주세요" : "비밀번호를 적어 주세요"}
           />
         </label>
         {error ? <p className="m-0 text-sm text-[var(--mark)]">{error}</p> : null}
-        <button type="submit" disabled={saving} className="plain-btn" data-active="true">
-          {mode === "register" ? "아이디 만들기" : "들어가기"}
+        <button type="submit" disabled={saving} className="primary-btn w-full py-3">
+          {saving
+            ? mode === "register"
+              ? "만드는 중..."
+              : "들어가는 중..."
+            : mode === "register"
+              ? "시작하기"
+              : "로그인하기"}
         </button>
       </form>
       <p className="mt-8 mb-0">
         <Link href="/security" className="text-sm text-[var(--muted)]">
-          보안 점검 보기
+          기록이 어떻게 잠기는지 보기
         </Link>
       </p>
     </main>

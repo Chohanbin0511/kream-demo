@@ -54,21 +54,21 @@ export function PlayBoard({
     <main className="page">
       <AppNav />
       <header className="mb-6">
-        <p className="kicker">재미</p>
-        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">같이 놀기</h1>
+        <p className="kicker">같이</p>
+        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">오늘은 가볍게</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          받은 메시지를 다시 읽고, 가족 생일 퀴즈와 오늘의 미션을 해 볼 수 있습니다.
+          받은 말을 다시 읽고, 가족 생일도 맞춰 보세요.
         </p>
       </header>
 
       <section className="panel mb-4 p-5">
         <p className="kicker">기억 뽑기</p>
-        <h2 className="mt-1 mb-3 text-2xl font-semibold tracking-[-0.03em]">메시지 한 장 다시 읽기</h2>
+        <h2 className="mt-1 mb-3 text-2xl font-semibold tracking-[-0.03em]">받은 말 다시 읽기</h2>
         {messages.length === 0 ? (
-          <p className="m-0 text-[15px] leading-6 text-[var(--muted)]">아직 뽑을 메시지가 없습니다.</p>
+          <p className="m-0 text-[15px] leading-6 text-[var(--muted)]">아직 뽑을 말이 없어요. 롤링페이퍼에 먼저 모아 보세요.</p>
         ) : (
           <button type="button" className="primary-btn" onClick={drawMessage}>
-            한 장 뽑기
+            아무거나 한 장
           </button>
         )}
       </section>
@@ -93,7 +93,7 @@ export function PlayBoard({
             </div>
             {quizAnswer ? (
               <p className="mt-4 mb-0 text-[15px] leading-6">
-                {quizAnswer === quiz.answer ? "맞혔어요." : `아쉽네요. 정답은 ${quiz.answer}입니다.`}
+                {quizAnswer === quiz.answer ? "맞혔어요." : `아쉽네요. 정답은 ${quiz.answer}.`}
               </p>
             ) : null}
             <button
@@ -104,12 +104,12 @@ export function PlayBoard({
                 setQuizAnswer("");
               }}
             >
-              다음 문제
+              다른 문제 보기
             </button>
           </>
         ) : (
           <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-            퀴즈를 내려면 캘린더에 가족이 두 명 이상 있어야 합니다.
+            퀴즈를 하려면 캘린더에 가족이 두 명 이상 있어야 해요.
           </p>
         )}
       </section>

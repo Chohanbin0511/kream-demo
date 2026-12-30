@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 const SHARE_TITLE = "우리 가족";
-const SHARE_TEXT = "롤링페이퍼에 메시지를 남겨 주세요. 로그인 없이 쓸 수 있어요.";
+const SHARE_TEXT = "한 줄만 남겨 주세요. 로그인 없이 바로 쓸 수 있어요.";
 
 type ShareWriteLinkProps = {
   ownerId: string;

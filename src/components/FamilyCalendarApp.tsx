@@ -71,7 +71,7 @@ const emptyEventForm = (): EventFormState => ({
 
 async function readError(response: Response): Promise<string> {
   const data = (await response.json().catch(() => null)) as { error?: string } | null;
-  return data?.error ?? "요청을 처리하지 못했습니다.";
+  return data?.error ?? "요청을 처리하지 못했어요.";
 }
 
 function occurrenceDday(item: CalendarOccurrence, today: ReturnType<typeof todayInSeoul>): string {
@@ -111,7 +111,7 @@ export default function FamilyCalendarApp({
       setEvents(data.events);
       setError("");
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "기록을 불러오지 못했습니다.");
+      setError(loadError instanceof Error ? loadError.message : "기록을 불러오지 못했어요.");
     }
   }
 
@@ -169,7 +169,7 @@ export default function FamilyCalendarApp({
       setEditingMemberId(null);
       await loadCalendar();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "가족 정보를 저장하지 못했습니다.");
+      setError(saveError instanceof Error ? saveError.message : "가족 정보를 저장하지 못했어요.");
     } finally {
       setSaving(false);
     }
@@ -197,7 +197,7 @@ export default function FamilyCalendarApp({
       setEditingEventId(null);
       await loadCalendar();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "기념일을 저장하지 못했습니다.");
+      setError(saveError instanceof Error ? saveError.message : "기념일을 저장하지 못했어요.");
     } finally {
       setSaving(false);
     }
@@ -268,12 +268,12 @@ export default function FamilyCalendarApp({
         <div className="mb-2 flex items-start justify-between gap-3">
           <p className="kicker m-0">{formatSolarLabel(today)}</p>
           <button type="button" className="plain-btn" onClick={() => void logout()}>
-            나가기
+            로그아웃
           </button>
         </div>
-        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">우리 가족</h1>
+        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">생일과 기념일</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          {ownerId} 아이디의 생일과 기념일, 만 나이와 남은 날을 보여 줍니다.
+          생일과 기념일, 남은 날을 한눈에 봐요.
         </p>
       </header>
 
@@ -283,10 +283,10 @@ export default function FamilyCalendarApp({
         <p className="kicker">오늘</p>
         <h2 className="mt-1 mb-2 text-xl font-semibold">오늘 해볼 것</h2>
         <p className="mt-0 mb-4 text-[15px] leading-6 text-[var(--muted)]">
-          가까운 생일이나 기념일이 있으면, 오늘 화면에서 질문과 활동을 같이 볼 수 있습니다.
+          가까운 날이 있으면 오늘 화면에서 질문이랑 짧은 활동을 같이 볼 수 있어요.
         </p>
         <Link href="/today" className="ghost-btn">
-          오늘 화면 열기
+          오늘 할 일 보기
         </Link>
       </section>
 
@@ -300,8 +300,8 @@ export default function FamilyCalendarApp({
         {nextItems.length === 0 ? (
           <p className="m-0 text-[18px] leading-7">
             {members.length === 0 && events.length === 0
-              ? "아직 적어 둔 생일이나 기념일이 없습니다. 아래에서 가족을 추가해 주세요."
-              : `${today.year}년과 ${today.year + 1}년에 다가오는 날이 없습니다.`}
+              ? "아직 적어 둔 날이 없어요. 아래에서 가족을 추가해 보세요."
+              : `${today.year}년과 ${today.year + 1}년에 다가오는 날이 없어요.`}
           </p>
         ) : (
           <ul className="m-0 list-none p-0">
@@ -322,7 +322,7 @@ export default function FamilyCalendarApp({
                       href={`/write/${ownerId}?occasion=${encodeURIComponent("생일")}`}
                       className="plain-btn mt-2 inline-block no-underline"
                     >
-                      생일 메시지 준비
+                      생일 축하 쓰기
                     </Link>
                   ) : null}
                 </div>
@@ -340,7 +340,7 @@ export default function FamilyCalendarApp({
           </span>
         </div>
         {upcoming.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">표시할 일정이 없습니다.</p>
+          <p className="text-sm text-[var(--muted)]">아직 보여 줄 날이 없어요.</p>
         ) : (
           <ul className="m-0 list-none p-0">
             {upcoming.map((item) => (
@@ -366,11 +366,11 @@ export default function FamilyCalendarApp({
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">가족</h2>
           <button type="button" className="plain-btn" onClick={() => setShowForms((value) => !value)}>
-            {showForms ? "입력 닫기" : "가족·기념일 적기"}
+            {showForms ? "닫기" : "가족 추가하기"}
           </button>
         </div>
         {members.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">등록된 가족이 없습니다.</p>
+          <p className="text-sm text-[var(--muted)]">아직 가족이 없어요.</p>
         ) : (
           <ul className="m-0 list-none p-0">
             {members.map((member) => {
@@ -384,7 +384,7 @@ export default function FamilyCalendarApp({
                     <div>
                       <div className="text-[18px] font-medium">{member.name}</div>
                       <div className="mt-1 text-[15px]">
-                        {age === null ? "나이 계산 불가" : `만 ${age}세`}
+                        {age === null ? "나이 모름" : `만 ${age}세`}
                         {" · "}
                         {member.calendarType === "lunar" ? "음력" : "양력"}
                         {member.isLeapMonth ? " 윤달" : ""} {member.birthYear}년 {member.birthMonth}월{" "}
@@ -393,10 +393,10 @@ export default function FamilyCalendarApp({
                     </div>
                     <div className="flex shrink-0 gap-3 whitespace-nowrap text-sm">
                       <button type="button" onClick={() => startEditMember(member)}>
-                        수정
+                        고치기
                       </button>
                       <button type="button" onClick={() => void removeMember(member.id)}>
-                        삭제
+                        지우기
                       </button>
                     </div>
                   </div>
@@ -425,10 +425,10 @@ export default function FamilyCalendarApp({
                   </div>
                   <div className="flex shrink-0 gap-3 whitespace-nowrap text-sm">
                     <button type="button" onClick={() => startEditEvent(item)}>
-                      수정
+                      고치기
                     </button>
                     <button type="button" onClick={() => void removeEvent(item.id)}>
-                      삭제
+                      지우기
                     </button>
                   </div>
                 </div>
@@ -441,7 +441,7 @@ export default function FamilyCalendarApp({
       {showForms ? (
         <section className="panel mb-4 p-5">
           <h2 className="mb-4 text-xl font-semibold">
-            {editingMemberId ? "가족 정보 수정" : "가족 추가"}
+            {editingMemberId ? "가족 정보 고치기" : "가족 추가하기"}
           </h2>
           <form className="space-y-4" onSubmit={submitMember}>
             <label className="block text-sm text-[var(--muted)]">
@@ -508,7 +508,7 @@ export default function FamilyCalendarApp({
             ) : null}
             <div className="flex gap-2">
               <button type="submit" disabled={saving} className="plain-btn" data-active="true">
-                {editingMemberId ? "수정 저장" : "가족 저장"}
+                {editingMemberId ? "저장하기" : "가족 추가하기"}
               </button>
               {editingMemberId ? (
                 <button
@@ -526,7 +526,7 @@ export default function FamilyCalendarApp({
           </form>
 
           <h2 className="mt-10 mb-4 text-xl font-semibold">
-            {editingEventId ? "기념일 수정" : "기념일 추가"}
+            {editingEventId ? "기념일 고치기" : "기념일 추가하기"}
           </h2>
           <form className="space-y-4" onSubmit={submitEvent}>
             <label className="block text-sm text-[var(--muted)]">
@@ -584,7 +584,7 @@ export default function FamilyCalendarApp({
             ) : null}
             <div className="flex gap-2">
               <button type="submit" disabled={saving} className="plain-btn" data-active="true">
-                {editingEventId ? "수정 저장" : "기념일 저장"}
+                {editingEventId ? "저장하기" : "기념일 추가하기"}
               </button>
               {editingEventId ? (
                 <button
@@ -605,7 +605,7 @@ export default function FamilyCalendarApp({
 
       <section className="panel p-5">
         <button type="button" className="plain-btn" onClick={() => setShowCalendar((value) => !value)}>
-          {showCalendar ? "달력 접기" : "달력으로 보기"}
+          {showCalendar ? "달력 접기" : "달력 펼치기"}
         </button>
         {showCalendar ? (
           <div className="mt-5">
@@ -658,7 +658,7 @@ export default function FamilyCalendarApp({
                 {year}년 {month}월 {selectedDay}일
               </h3>
               {selectedOccurrences.length === 0 ? (
-                <p className="text-sm text-[var(--muted)]">이 날에는 등록된 기념일이 없습니다.</p>
+                <p className="text-sm text-[var(--muted)]">이 날에는 적어 둔 기념일이 없어요.</p>
               ) : (
                 <ul className="m-0 list-none p-0">
                   {selectedOccurrences.map((item) => (

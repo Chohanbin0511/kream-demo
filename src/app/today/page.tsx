@@ -20,8 +20,8 @@ function TodayFallback() {
   return (
     <main className="page">
       <AppNav />
-      <h1 className="text-3xl font-semibold">오늘 해볼 것</h1>
-      <p className="mt-3 text-[var(--muted)]">오늘 콘텐츠를 불러오는 중입니다.</p>
+      <h1 className="text-3xl font-semibold">오늘 뭐 하지</h1>
+      <p className="mt-3 text-[var(--muted)]">오늘 할 일을 여는 중이에요.</p>
     </main>
   );
 }
