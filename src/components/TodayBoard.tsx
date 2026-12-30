@@ -41,7 +41,7 @@ export function TodayBoard({
           작성 화면에서 이 질문에 답하거나, 가족에게 링크를 보내 답을 받아 보세요.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/write/${ownerId}`} className="primary-btn">
+          <Link href={`/write/${ownerId}?prompt=today`} className="primary-btn">
             이 질문에 답하기
           </Link>
           <Link href="/rolling" className="ghost-btn">
@@ -65,10 +65,15 @@ export function TodayBoard({
             아직 적어 둔 생일이나 기념일이 없습니다. 캘린더에서 가족을 추가해 주세요.
           </p>
         )}
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/calendar" className="ghost-btn">
             캘린더 열기
           </Link>
+          {next?.kind === "birthday" && daysBetween(today, occurrenceDate(next)) <= 14 ? (
+            <Link href={`/write/${ownerId}?occasion=${encodeURIComponent("생일")}`} className="ghost-btn">
+              생일 메시지 준비
+            </Link>
+          ) : null}
         </div>
       </section>
 

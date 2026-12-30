@@ -6,6 +6,7 @@ import {
   PHRASE_PACKS,
   activitiesForDate,
   activitiesForTag,
+  isOccasion,
   phrasesFor,
   pickByDate,
   promptForDate,
@@ -20,7 +21,9 @@ test("daily prompt stays the same for the same date", () => {
 test("phrase packs cover every occasion", () => {
   for (const occasion of Object.keys(PHRASE_PACKS) as Array<keyof typeof PHRASE_PACKS>) {
     assert.ok(phrasesFor(occasion).length >= 6);
+    assert.equal(isOccasion(occasion), true);
   }
+  assert.equal(isOccasion("없는상황"), false);
 });
 
 test("activity filters and daily picks stay inside the library", () => {

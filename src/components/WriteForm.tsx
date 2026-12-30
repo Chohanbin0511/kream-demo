@@ -18,14 +18,22 @@ import {
   type Relationship,
 } from "@/lib/paper";
 
-export function WriteForm({ ownerId }: { ownerId: string }) {
+export function WriteForm({
+  ownerId,
+  initialPrompt = false,
+  initialOccasion,
+}: {
+  ownerId: string;
+  initialPrompt?: boolean;
+  initialOccasion?: Occasion;
+}) {
   const [sender, setSender] = useState("");
   const [relationship, setRelationship] = useState<Relationship>("친구");
-  const [occasion, setOccasion] = useState<Occasion>("그냥");
+  const [occasion, setOccasion] = useState<Occasion>(initialOccasion ?? "그냥");
   const [font, setFont] = useState<FontId>("sans");
   const [color, setColor] = useState<ColorId>("cream");
   const [avatar, setAvatar] = useState<Avatar>("😊");
-  const [content, setContent] = useState("");
+  const [content, setContent] = useState(initialPrompt ? promptForDate() : "");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);

@@ -317,6 +317,14 @@ export default function FamilyCalendarApp({
                       : ""}
                   </div>
                   <div className="text-sm text-[var(--muted)]">{item.subtitle}</div>
+                  {item.kind === "birthday" && daysBetween(today, occurrenceDate(item)) <= 14 ? (
+                    <Link
+                      href={`/write/${ownerId}?occasion=${encodeURIComponent("생일")}`}
+                      className="plain-btn mt-2 inline-block no-underline"
+                    >
+                      생일 메시지 준비
+                    </Link>
+                  ) : null}
                 </div>
               </li>
             ))}

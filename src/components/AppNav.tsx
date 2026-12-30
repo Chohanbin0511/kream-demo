@@ -8,8 +8,6 @@ const items = [
   { href: "/calendar", label: "캘린더" },
   { href: "/rolling", label: "롤링페이퍼" },
   { href: "/today", label: "오늘" },
-  { href: "/play", label: "놀이" },
-  { href: "/ideas", label: "해볼 거리" },
 ] as const;
 
 export function AppNav() {
@@ -38,11 +36,7 @@ function isActive(href: (typeof items)[number]["href"], pathname: string): boole
     case "/rolling":
       return pathname === "/rolling";
     case "/today":
-      return pathname === "/today";
-    case "/play":
-      return pathname === "/play";
-    case "/ideas":
-      return pathname === "/ideas";
+      return pathname === "/today" || pathname === "/play" || pathname === "/ideas";
     default: {
       const exhaustive: never = href;
       return exhaustive;

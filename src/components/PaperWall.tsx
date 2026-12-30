@@ -31,6 +31,7 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
   const [selected, setSelected] = useState<PaperMessage | null>(null);
   const [filter, setFilter] = useState<Relationship | "전체">("전체");
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const visibleMessages = filter === "전체" ? messages : messages.filter((message) => message.relationship === filter);
 
@@ -66,6 +67,25 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.reload();
+  }
+
+  async function removeMessage(id: number) {
+    if (!window.confirm("이 메시지를 지울까요?")) return;
+    setDeleting(true);
+    try {
+      const response = await fetch(`/api/messages/${id}`, { method: "DELETE" });
+      if (!response.ok) {
+        setError("메시지를 지우지 못했어요. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      setMessages((current) => current.filter((message) => message.id !== id));
+      setSelected(null);
+      setError("");
+    } catch {
+      setError("메시지를 지우지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function react(emoji: string) {
@@ -172,7 +192,12 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
         </>
       )}
 
-      <MessageModal message={selected} onClose={() => setSelected(null)} />
+      <MessageModal
+        message={selected}
+        onClose={() => setSelected(null)}
+        onDelete={(id) => void removeMessage(id)}
+        deleting={deleting}
+      />
     </main>
   );
 }

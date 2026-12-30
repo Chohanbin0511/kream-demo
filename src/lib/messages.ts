@@ -262,6 +262,19 @@ export async function createMessage(ownerId: string, input: NewMessageInput): Pr
   return created;
 }
 
+export function isMessageId(value: string): boolean {
+  return /^[1-9]\d*$/.test(value);
+}
+
+export async function deleteMessage(ownerId: string, id: string): Promise<boolean> {
+  if (!isMessageId(id)) return false;
+  const rows = await sql<{ id: string | number }>(
+    "delete from messages where id = $1 and owner_id = $2 returning id",
+    [id, ownerId],
+  );
+  return rows.length > 0;
+}
+
 export async function addReaction(ownerId: string, emoji: unknown): Promise<PaperReaction[]> {
   if (typeof emoji !== "string" || !isReactionEmoji(emoji)) {
     throw new Error("지원하지 않는 이모지예요.");
