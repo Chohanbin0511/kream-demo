@@ -18,7 +18,7 @@ function RollingFallback() {
   return (
     <main className="paper-shell">
       <AppNav />
-      <p className="px-2 text-[var(--muted)]">편지를 모으는 중이에요.</p>
+      <p className="px-2 text-[var(--muted)]">메시지를 불러오는 중이에요.</p>
     </main>
   );
 }

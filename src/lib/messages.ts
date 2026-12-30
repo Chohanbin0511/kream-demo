@@ -214,7 +214,7 @@ export async function createMessage(ownerId: string, input: NewMessageInput): Pr
     throw new Error("이름을 1자 이상 20자 이하로 적어 주세요.");
   }
   if (content.length < 1 || content.length > MAX_CONTENT) {
-    throw new Error("마음을 1자 이상 500자 이하로 적어 주세요.");
+    throw new Error("내용을 1자 이상 500자 이하로 적어 주세요.");
   }
   if (!isRelationship(relationship) || !isFontId(font) || !isColorId(color) || !isAvatar(avatar)) {
     throw new Error("선택한 스타일을 다시 확인해 주세요.");

@@ -27,7 +27,7 @@ export function MessageCard({ message, onOpen }: MessageCardProps) {
           {message.avatar}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-lg font-bold">From. {message.sender}</p>
+          <p className="truncate text-lg font-semibold">{message.sender}</p>
           <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${relationshipTone(message.relationship)}`}>
             {message.relationship}
           </span>

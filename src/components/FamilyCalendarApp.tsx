@@ -279,7 +279,7 @@ export default function FamilyCalendarApp({
 
       {error ? <p className="mb-4 text-sm text-[var(--mark)]">{error}</p> : null}
 
-      <section className="mb-10">
+      <section className="panel mb-4 p-5">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">다음 일정</h2>
           <span className="text-sm text-[var(--muted)]">
@@ -313,7 +313,7 @@ export default function FamilyCalendarApp({
         )}
       </section>
 
-      <section className="mb-10">
+      <section className="panel mb-4 p-5">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">다가오는 날</h2>
           <span className="text-sm text-[var(--muted)]">
@@ -343,7 +343,7 @@ export default function FamilyCalendarApp({
         )}
       </section>
 
-      <section className="mb-10">
+      <section className="panel mb-4 p-5">
         <div className="mb-2 flex items-end justify-between gap-3">
           <h2 className="m-0 text-xl font-semibold">가족</h2>
           <button type="button" className="plain-btn" onClick={() => setShowForms((value) => !value)}>
@@ -389,7 +389,7 @@ export default function FamilyCalendarApp({
       </section>
 
       {events.length > 0 ? (
-        <section className="mb-10">
+        <section className="panel mb-4 p-5">
           <h2 className="mb-2 text-xl font-semibold">기념일</h2>
           <ul className="m-0 list-none p-0">
             {events.map((item) => (
@@ -420,7 +420,7 @@ export default function FamilyCalendarApp({
       ) : null}
 
       {showForms ? (
-        <section className="mb-10">
+        <section className="panel mb-4 p-5">
           <h2 className="mb-4 text-xl font-semibold">
             {editingMemberId ? "가족 정보 수정" : "가족 추가"}
           </h2>
@@ -584,7 +584,7 @@ export default function FamilyCalendarApp({
         </section>
       ) : null}
 
-      <section>
+      <section className="panel p-5">
         <button type="button" className="plain-btn" onClick={() => setShowCalendar((value) => !value)}>
           {showCalendar ? "달력 접기" : "달력으로 보기"}
         </button>

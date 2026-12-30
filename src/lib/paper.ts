@@ -10,11 +10,22 @@ export const FONTS = [
 export type FontId = (typeof FONTS)[number]["id"];
 
 export const COLORS = [
-  { id: "cream", label: "크림", bg: "#fff6e4", ink: "#5c4630" },
-  { id: "peach", label: "피치", bg: "#ffe4d6", ink: "#6a3b2a" },
-  { id: "mint", label: "민트", bg: "#ddf3ea", ink: "#245445" },
-  { id: "sky", label: "하늘", bg: "#dcecff", ink: "#24415f" },
-  { id: "lilac", label: "라일락", bg: "#ece4ff", ink: "#43345f" },
+  { id: "cream", label: "화이트", bg: "#ffffff", ink: "#1d1d1f" },
+  { id: "peach", label: "샌드", bg: "#f4efe8", ink: "#3a3128" },
+  { id: "mint", label: "민트", bg: "#e7f4ee", ink: "#1d3d32" },
+  { id: "sky", label: "블루", bg: "#e8f1fc", ink: "#16324f" },
+  { id: "lilac", label: "그레이", bg: "#eeeef2", ink: "#2c2c31" },
+] as const;
+
+export const SUGGESTED_LINES = [
+  "요즘 잘 지내지? 생각나서 남겨.",
+  "항상 응원할게. 무리하지 마.",
+  "같이 있어서 든든했어.",
+  "생일 축하해. 맛있는 거 많이 먹어.",
+  "힘들면 연락해. 내가 들을게.",
+  "너랑 있으면 그냥 편해.",
+  "올해도 건강하고, 하고 싶은 거 해.",
+  "다음에 만나면 밥 먹자.",
 ] as const;
 export type ColorId = (typeof COLORS)[number]["id"];
 
@@ -77,13 +88,13 @@ export function colorStyle(id: ColorId): { bg: string; ink: string } {
 export function relationshipTone(relationship: Relationship): string {
   switch (relationship) {
     case "친구":
-      return "bg-sky-100 text-sky-800";
+      return "bg-[#e8f1fc] text-[#16324f]";
     case "지인":
-      return "bg-amber-100 text-amber-800";
+      return "bg-[#f4efe8] text-[#3a3128]";
     case "동료":
-      return "bg-violet-100 text-violet-800";
+      return "bg-[#eeeef2] text-[#2c2c31]";
     case "가족":
-      return "bg-emerald-100 text-emerald-800";
+      return "bg-[#e7f4ee] text-[#1d3d32]";
     default: {
       const exhaustive: never = relationship;
       return exhaustive;

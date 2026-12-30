@@ -28,7 +28,7 @@ const round = Gowun_Dodum({
 
 export const metadata: Metadata = {
   title: "우리 가족",
-  description: "가족 캘린더와 롤링페이퍼를 한곳에서 오가며 봅니다.",
+  description: "가족 캘린더와 롤링페이퍼를 한곳에서 봅니다.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className={`${sans.variable} ${serif.variable} ${hand.variable} ${round.variable} h-full antialiased`}>
       <head>
         <meta property="og:title" content="우리 가족" />
-        <meta property="og:description" content="가족 캘린더와 롤링페이퍼를 한곳에서 오가며 봅니다." />
+        <meta property="og:description" content="가족 캘린더와 롤링페이퍼를 한곳에서 봅니다." />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />

@@ -17,7 +17,7 @@ export function HomeMenu({ ownerId }: { ownerId: string }) {
             나가기
           </button>
         </div>
-        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">메뉴를 골라 주세요</h1>
+        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">어디로 갈까요</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           {ownerId} 아이디로 들어왔습니다. 캘린더와 롤링페이퍼 중에서 볼 화면을 고르면 됩니다.
         </p>
@@ -29,7 +29,7 @@ export function HomeMenu({ ownerId }: { ownerId: string }) {
         </Link>
         <Link href="/rolling" className="menu-choice">
           <strong>롤링페이퍼</strong>
-          <span>도착한 편지를 모아 보고, 작성 링크를 공유합니다.</span>
+          <span>받은 메시지를 보고, 작성 링크를 공유합니다.</span>
         </Link>
       </div>
     </main>

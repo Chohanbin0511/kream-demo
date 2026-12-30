@@ -29,7 +29,7 @@ export function MessageModal({ message, onClose }: MessageModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3d2f24]/45 p-4"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -47,8 +47,8 @@ export function MessageModal({ message, onClose }: MessageModalProps) {
               {message.avatar}
             </span>
             <div>
-              <h2 id="message-title" className="text-xl font-bold">
-                From. {message.sender}
+              <h2 id="message-title" className="text-xl font-semibold">
+                {message.sender}
               </h2>
               <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${relationshipTone(message.relationship)}`}>
                 {message.relationship}
@@ -57,7 +57,7 @@ export function MessageModal({ message, onClose }: MessageModalProps) {
           </div>
           <button
             type="button"
-            className="rounded-full bg-white/70 px-3 py-1 text-sm"
+            className="ghost-btn"
             onClick={onClose}
           >
             닫기
