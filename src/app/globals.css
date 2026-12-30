@@ -198,3 +198,17 @@ body:has(.paper-shell) {
 .hand-title {
   font-family: var(--font-hand), cursive;
 }
+
+.share-preview {
+  margin: 0;
+  max-width: 420px;
+}
+
+.share-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #f6efe4;
+}

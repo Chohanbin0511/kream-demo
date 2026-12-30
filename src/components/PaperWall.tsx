@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { MessageCard } from "@/components/MessageCard";
 import { MessageModal } from "@/components/MessageModal";
+import { ShareWriteLink } from "@/components/ShareWriteLink";
 import type { PaperMessage, PaperReaction } from "@/lib/paper";
 
 type PaperPayload = {
@@ -17,22 +18,25 @@ type PaperWallProps = {
   initialReactions: PaperReaction[];
 };
 
+async function fetchPaper(): Promise<PaperPayload> {
+  const response = await fetch("/api/messages", { cache: "no-store" });
+  if (!response.ok) throw new Error("load failed");
+  return (await response.json()) as PaperPayload;
+}
+
 export function PaperWall({ initialMessages, initialReactions }: PaperWallProps) {
   const [messages, setMessages] = useState<PaperMessage[]>(initialMessages);
   const [reactions, setReactions] = useState<PaperReaction[]>(initialReactions);
   const [selected, setSelected] = useState<PaperMessage | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
 
   const load = useCallback(async () => {
-    setError("");
     try {
-      const response = await fetch("/api/messages", { cache: "no-store" });
-      if (!response.ok) throw new Error("load failed");
-      const data = (await response.json()) as PaperPayload;
+      const data = await fetchPaper();
       setMessages(data.messages);
       setReactions(data.reactions);
+      setError("");
     } catch {
       setError("롤링페이퍼를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
     } finally {
@@ -40,16 +44,21 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
     }
   }, []);
 
-  async function copyShareLink() {
-    const url = `${window.location.origin}/write`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setToast("작성 링크를 복사했어요.");
-    } catch {
-      setToast(url);
-    }
-    window.setTimeout(() => setToast(""), 2200);
-  }
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPaper()
+      .then((data) => {
+        if (cancelled) return;
+        setMessages(data.messages);
+        setReactions(data.reactions);
+      })
+      .catch(() => {
+        if (!cancelled) setError("롤링페이퍼를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function react(emoji: string) {
     setReactions((current) =>
@@ -80,13 +89,7 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
           링크를 받은 사람이 마음을 남기면, 편지가 여기에 모여요. 카드를 누르면 전체 내용을 읽을 수 있습니다.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => void copyShareLink()}
-            className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white hover:bg-[var(--accent-dark)]"
-          >
-            작성 링크 복사
-          </button>
+          <ShareWriteLink />
           <Link
             href="/write"
             className="rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-medium"
@@ -94,6 +97,16 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
             나도 마음 남기기
           </Link>
         </div>
+        <figure className="share-preview mt-6">
+          <figcaption className="mb-2 text-sm text-[var(--muted)]">링크를 보내면 이렇게 보여요</figcaption>
+          <img
+            src="/og.jpg"
+            alt="우리 가족 공유 카드"
+            width={1200}
+            height={630}
+            className="share-preview-image"
+          />
+        </figure>
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <span className="mr-2 text-sm text-[var(--muted)]">메시지 {messages.length}장</span>
           {reactions.map((reaction) => (
@@ -127,11 +140,6 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
       )}
 
       <MessageModal message={selected} onClose={() => setSelected(null)} />
-      {toast ? (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#3d2f24] px-4 py-2 text-sm text-white">
-          {toast}
-        </div>
-      ) : null}
     </main>
   );
 }

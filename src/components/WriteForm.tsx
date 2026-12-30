@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { AppNav } from "@/components/AppNav";
+import { ShareWriteLink } from "@/components/ShareWriteLink";
 import {
   AVATARS,
   COLORS,
@@ -68,10 +69,13 @@ export function WriteForm() {
   return (
     <main className="paper-shell">
       <AppNav />
-      <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link href="/rolling" className="text-sm text-[var(--muted)]">
           ← 롤링페이퍼로 돌아가기
         </Link>
+        <div className="flex flex-wrap gap-2">
+          <ShareWriteLink primaryLabel="이 링크 공유" />
+        </div>
       </div>
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <form className="paper-card p-6 sm:p-8" onSubmit={(event) => void onSubmit(event)}>
