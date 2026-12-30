@@ -192,21 +192,12 @@ export const WEEKEND_PLANS = [
 ] as const;
 
 export const NIGHT_NOTES = [
-  "오늘은 여기까지. 내일은 조금만 천천히 해도 됩니다.",
+  "오늘은 여기까지. 내일은 조금만 천천히 해도 돼요.",
   "물 한 잔 마시고, 화면은 이제 꺼도 괜찮아요.",
   "잘한 일 하나만 떠올리고 눈을 감아 보세요.",
-  "내일 아침에 먹을 것을 미리 생각해 두면 하루가 가벼워집니다.",
+  "내일 아침에 먹을 것을 미리 생각해 두면 하루가 가벼워져요.",
   "연락을 못 했어도 괜찮아요. 마음은 남겨 둘 수 있어요.",
   "오늘의 피로는 오늘의 것으로 두고 주무세요.",
-] as const;
-
-export const IMPROVEMENTS = [
-  "다가오는 생일에 맞춰 바로 메시지를 준비할 수 있게 오늘 화면을 열었습니다.",
-  "작성 화면이 빈칸만 있으면 막히기 쉬워서, 상황별 문구와 오늘의 질문을 넣었습니다.",
-  "받은 메시지를 관계별로 걸러 보고, 한 장을 무작위로 다시 읽을 수 있게 했습니다.",
-  "가족이 같이 할 거리가 메뉴에 없어서, 짧은 활동과 주말 코스를 모아 두었습니다.",
-  "밤에 앱을 열었을 때 할 일이 보이도록 밤 인사와 가벼운 미션을 넣었습니다.",
-  "캘린더의 생일과 롤링페이퍼가 따로 놀지 않게, 오늘 화면에서 다음 일정을 보여 줍니다.",
 ] as const;
 
 export function isOccasion(value: string): value is Occasion {
@@ -250,10 +241,10 @@ export function activitiesForDate(date: ContentDate = todayInSeoul(), count = 3)
 }
 
 export function seasonNote(month: number): string {
-  if (month === 12 || month <= 2) return "겨울입니다. 따뜻한 실내 활동이 잘 맞아요.";
-  if (month <= 5) return "봄입니다. 짧은 산책과 새 메뉴가 잘 맞아요.";
-  if (month <= 8) return "여름입니다. 해 진 뒤 가벼운 외출이 잘 맞아요.";
-  if (month <= 11) return "가을입니다. 사진과 산책을 같이 하기 좋아요.";
+  if (month === 12 || month <= 2) return "겨울이에요. 따뜻한 실내 활동이 잘 맞아요.";
+  if (month <= 5) return "봄이에요. 짧은 산책과 새 메뉴가 잘 맞아요.";
+  if (month <= 8) return "여름이에요. 해 진 뒤 가벼운 외출이 잘 맞아요.";
+  if (month <= 11) return "가을이에요. 사진과 산책을 같이 하기 좋아요.";
   return "이번 달 활동을 천천히 골라 보세요.";
 }
 

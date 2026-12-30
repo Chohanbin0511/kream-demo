@@ -70,7 +70,7 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
   }
 
   async function removeMessage(id: number) {
-    if (!window.confirm("이 메시지를 지울까요?")) return;
+    if (!window.confirm("이 말을 지울까요?")) return;
     setDeleting(true);
     try {
       const response = await fetch(`/api/messages/${id}`, { method: "DELETE" });
@@ -114,17 +114,17 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
         <div className="flex items-start justify-between gap-3">
           <p className="kicker m-0">롤링페이퍼</p>
           <button type="button" onClick={() => void logout()} className="ghost-btn">
-            나가기
+            로그아웃
           </button>
         </div>
-        <h1 className="mt-2 mb-0 text-[34px] font-semibold tracking-[-0.04em]">받은 메시지</h1>
+        <h1 className="mt-2 mb-0 text-[34px] font-semibold tracking-[-0.04em]">받은 말</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-[var(--muted)]">
-          {ownerId} 아이디의 롤링페이퍼입니다. 링크를 공유하면 친구가 로그인 없이 메시지를 남길 수 있어요.
+          링크를 보내면 친구가 로그인 없이 메시지를 남겨요.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ShareWriteLink ownerId={ownerId} />
+          <ShareWriteLink ownerId={ownerId} primaryLabel="친구에게 보내기" />
           <Link href={`/write/${ownerId}`} className="ghost-btn">
-            작성 화면 열기
+            직접 써 보기
           </Link>
         </div>
         <figure className="share-preview mt-6">
@@ -153,8 +153,8 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
         <p className="px-2 text-[var(--danger)]">{error}</p>
       ) : messages.length === 0 ? (
         <section className="paper-card px-6 py-16 text-center">
-          <h2 className="m-0 text-3xl font-semibold tracking-[-0.04em]">아직 메시지가 없어요</h2>
-          <p className="mt-3 text-[var(--muted)]">링크를 보내면 첫 메시지가 여기에 모입니다.</p>
+          <h2 className="m-0 text-3xl font-semibold tracking-[-0.04em]">아직 도착한 말이 없어요</h2>
+          <p className="mt-3 text-[var(--muted)]">링크를 보내면 첫 장이 여기에 쌓여요.</p>
         </section>
       ) : (
         <>
@@ -175,12 +175,12 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
                 setSelected(pool[Math.floor(Math.random() * pool.length)] ?? null);
               }}
             >
-              한 장 뽑기
+              아무거나 한 장
             </button>
           </div>
           {visibleMessages.length === 0 ? (
             <section className="paper-card px-6 py-12 text-center">
-              <p className="m-0 text-[var(--muted)]">이 관계로 남긴 메시지가 아직 없어요.</p>
+              <p className="m-0 text-[var(--muted)]">이 관계로 남긴 말은 아직 없어요.</p>
             </section>
           ) : (
             <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

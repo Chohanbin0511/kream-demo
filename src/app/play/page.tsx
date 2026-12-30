@@ -20,8 +20,8 @@ function PlayFallback() {
   return (
     <main className="page">
       <AppNav />
-      <h1 className="text-3xl font-semibold">같이 놀기</h1>
-      <p className="mt-3 text-[var(--muted)]">놀이 화면을 불러오는 중입니다.</p>
+      <h1 className="text-3xl font-semibold">오늘은 가볍게</h1>
+      <p className="mt-3 text-[var(--muted)]">놀이 화면을 여는 중이에요.</p>
     </main>
   );
 }

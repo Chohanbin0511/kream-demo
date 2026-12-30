@@ -19,8 +19,8 @@ function CalendarFallback() {
   return (
     <main className="page">
       <AppNav />
-      <h1 className="text-3xl font-semibold">우리 가족</h1>
-      <p className="mt-3 text-[var(--muted)]">가족 기록을 불러오는 중입니다.</p>
+      <h1 className="text-3xl font-semibold">생일과 기념일</h1>
+      <p className="mt-3 text-[var(--muted)]">가족 기록을 여는 중이에요.</p>
     </main>
   );
 }

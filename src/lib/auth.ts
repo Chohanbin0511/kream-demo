@@ -212,5 +212,5 @@ export async function getSessionOwner(): Promise<string | null> {
 export async function requireSession(): Promise<string | Response> {
   const ownerId = await getSessionOwner();
   if (ownerId) return ownerId;
-  return jsonPrivate({ error: "아이디와 비밀번호를 입력한 뒤에 이용할 수 있습니다." }, 401);
+  return jsonPrivate({ error: "로그인한 뒤에 볼 수 있어요." }, 401);
 }

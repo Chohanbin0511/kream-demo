@@ -17,8 +17,8 @@ function IdeasFallback() {
   return (
     <main className="page">
       <AppNav />
-      <h1 className="text-3xl font-semibold">해볼 거리</h1>
-      <p className="mt-3 text-[var(--muted)]">콘텐츠를 불러오는 중입니다.</p>
+      <h1 className="text-3xl font-semibold">오늘은 이거 어때요</h1>
+      <p className="mt-3 text-[var(--muted)]">할 거리를 여는 중이에요.</p>
     </main>
   );
 }

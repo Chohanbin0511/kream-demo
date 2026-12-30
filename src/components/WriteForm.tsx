@@ -79,8 +79,8 @@ export function WriteForm({
     return (
       <main className="paper-shell">
         <section className="paper-card px-6 py-16 text-center">
-          <h1 className="m-0 text-3xl font-semibold tracking-[-0.04em]">메시지를 남겼어요</h1>
-          <p className="mt-3 text-[var(--muted)]">이 메시지는 롤링페이퍼 주인만 볼 수 있어요.</p>
+          <h1 className="m-0 text-3xl font-semibold tracking-[-0.04em]">잘 도착했어요</h1>
+          <p className="mt-3 text-[var(--muted)]">이 말은 롤링페이퍼 주인만 볼 수 있어요.</p>
         </section>
       </main>
     );
@@ -90,15 +90,15 @@ export function WriteForm({
     <main className="paper-shell">
       <div className="mb-5 flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap gap-2">
-          <ShareWriteLink ownerId={ownerId} primaryLabel="이 링크 공유" />
+          <ShareWriteLink ownerId={ownerId} primaryLabel="이 페이지 보내기" />
         </div>
       </div>
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <form className="paper-card p-6 sm:p-8" onSubmit={(event) => void onSubmit(event)}>
           <p className="kicker">롤링페이퍼</p>
-          <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">메시지 남기기</h1>
+          <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">한 줄 남겨 주세요</h1>
           <p className="mt-3 text-[15px] leading-7 text-[var(--muted)]">
-            이름과 관계를 고른 뒤 하고 싶은 말을 적어 주세요. 아래 문구를 눌러 바로 넣을 수도 있어요.
+            이름만 적고, 하고 싶은 말을 남겨 주세요. 막히면 아래 문구를 눌러도 돼요.
           </p>
 
           <label className="mt-8 block text-sm font-medium" htmlFor="sender">
@@ -109,7 +109,7 @@ export function WriteForm({
             value={sender}
             maxLength={MAX_SENDER}
             onChange={(event) => setSender(event.target.value)}
-            placeholder="이름을 입력해 주세요"
+            placeholder="이름을 적어 주세요"
             className="input mt-2"
           />
 
@@ -187,7 +187,7 @@ export function WriteForm({
             value={content}
             maxLength={MAX_CONTENT}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="하고 싶은 말을 적어 주세요"
+            placeholder="하고 싶은 말을 편하게 적어 주세요"
             rows={7}
             className="input mt-2 resize-y"
             style={{ fontFamily: fontFamily(font) }}
@@ -241,7 +241,7 @@ export function WriteForm({
           {error ? <p className="mt-4 text-sm text-[var(--danger)]">{error}</p> : null}
 
           <button type="submit" disabled={!canSubmit} className="primary-btn mt-8 w-full py-3">
-            {saving ? "남기는 중..." : "남기기"}
+            {saving ? "남기는 중..." : "메시지 남기기"}
           </button>
         </form>
 
@@ -257,7 +257,7 @@ export function WriteForm({
             </div>
           </div>
           <p className="mt-5 min-h-32 whitespace-pre-wrap text-[17px] leading-7" style={{ fontFamily: fontFamily(font) }}>
-            {content.trim() || "여기에 내용이 보여요."}
+            {content.trim() || "여기에 남길 말이 보여요."}
           </p>
         </aside>
       </section>

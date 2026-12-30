@@ -28,9 +28,9 @@ export function TodayBoard({
       <AppNav />
       <header className="mb-6">
         <p className="kicker">{formatSolarLabel(today)}</p>
-        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">오늘 해볼 것</h1>
+        <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">오늘 뭐 하지</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          {ownerId} 아이디로 오늘 질문, 가까운 일정, 짧은 활동을 모아 두었습니다.
+          질문 하나에 답하고, 가까운 날과 짧은 활동을 골라 보세요.
         </p>
       </header>
 
@@ -38,11 +38,11 @@ export function TodayBoard({
         <p className="kicker">오늘의 질문</p>
         <h2 className="mt-1 mb-0 text-2xl font-semibold tracking-[-0.03em]">{promptForDate(today)}</h2>
         <p className="mt-3 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-          작성 화면에서 이 질문에 답하거나, 가족에게 링크를 보내 답을 받아 보세요.
+          바로 답을 써도 되고, 가족에게 링크를 보내 답을 받아도 돼요.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/write/${ownerId}?prompt=today`} className="primary-btn">
-            이 질문에 답하기
+            이 질문에 답 쓰기
           </Link>
           <Link href="/rolling" className="ghost-btn">
             받은 메시지 보기
@@ -62,16 +62,16 @@ export function TodayBoard({
           </>
         ) : (
           <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
-            아직 적어 둔 생일이나 기념일이 없습니다. 캘린더에서 가족을 추가해 주세요.
+            아직 적어 둔 날이 없어요. 캘린더에서 가족을 추가해 보세요.
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/calendar" className="ghost-btn">
-            캘린더 열기
+            캘린더에서 보기
           </Link>
           {next?.kind === "birthday" && daysBetween(today, occurrenceDate(next)) <= 14 ? (
             <Link href={`/write/${ownerId}?occasion=${encodeURIComponent("생일")}`} className="ghost-btn">
-              생일 메시지 준비
+              생일 축하 쓰기
             </Link>
           ) : null}
         </div>
