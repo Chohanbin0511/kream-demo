@@ -38,7 +38,7 @@ async function SecurityReport() {
         </p>
       </header>
       <p className="mb-6 text-[18px] font-medium">{passed ? "모든 점검을 통과했습니다." : "통과하지 못한 점검이 있습니다."}</p>
-      <ul className="m-0 list-none p-0">
+      <ul className="panel m-0 list-none px-5 py-1">
         {checks.map((check) => (
           <li key={check.id} className="row" style={{ gridTemplateColumns: "72px minmax(0, 1fr)" }}>
             <div className={check.passed ? "pt-1 text-sm" : "dday pt-1 text-sm"}>{check.passed ? "통과" : "실패"}</div>

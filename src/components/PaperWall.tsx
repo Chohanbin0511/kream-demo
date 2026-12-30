@@ -90,26 +90,19 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
       <AppNav />
       <header className="paper-card mb-6 p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm tracking-[0.2em] text-[var(--muted)]">ROLLING PAPER</p>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm"
-          >
+          <p className="kicker m-0">롤링페이퍼</p>
+          <button type="button" onClick={() => void logout()} className="ghost-btn">
             나가기
           </button>
         </div>
-        <h1 className="hand-title mt-2 text-5xl sm:text-6xl">롤링페이퍼</h1>
+        <h1 className="mt-2 mb-0 text-[34px] font-semibold tracking-[-0.04em]">받은 메시지</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-[var(--muted)]">
-          {ownerId} 아이디의 롤링페이퍼입니다. 링크를 받은 사람이 마음을 남기면, 편지가 여기에 모여요.
+          {ownerId} 아이디의 롤링페이퍼입니다. 링크를 공유하면 친구가 로그인 없이 메시지를 남길 수 있어요.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <ShareWriteLink ownerId={ownerId} />
-          <Link
-            href={`/write/${ownerId}`}
-            className="rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-medium"
-          >
-            나도 마음 남기기
+          <Link href={`/write/${ownerId}`} className="ghost-btn">
+            작성 화면 열기
           </Link>
         </div>
         <figure className="share-preview mt-6">
@@ -123,14 +116,9 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
           />
         </figure>
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-2 text-sm text-[var(--muted)]">메시지 {messages.length}장</span>
+          <span className="mr-2 text-sm text-[var(--muted)]">메시지 {messages.length}개</span>
           {reactions.map((reaction) => (
-            <button
-              key={reaction.emoji}
-              type="button"
-              onClick={() => void react(reaction.emoji)}
-              className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-sm"
-            >
+            <button key={reaction.emoji} type="button" onClick={() => void react(reaction.emoji)} className="chip">
               {reaction.emoji} {reaction.count}
             </button>
           ))}
@@ -138,13 +126,13 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
       </header>
 
       {loading ? (
-        <p className="px-2 text-[var(--muted)]">편지를 모으는 중이에요.</p>
+        <p className="px-2 text-[var(--muted)]">메시지를 불러오는 중이에요.</p>
       ) : error ? (
-        <p className="px-2 text-[var(--accent-dark)]">{error}</p>
+        <p className="px-2 text-[var(--danger)]">{error}</p>
       ) : messages.length === 0 ? (
         <section className="paper-card px-6 py-16 text-center">
-          <p className="hand-title text-4xl">아직 도착한 마음이 없어요</p>
-          <p className="mt-3 text-[var(--muted)]">작성 링크를 보내면 첫 편지가 여기에 붙습니다.</p>
+          <h2 className="m-0 text-3xl font-semibold tracking-[-0.04em]">아직 메시지가 없어요</h2>
+          <p className="mt-3 text-[var(--muted)]">링크를 보내면 첫 메시지가 여기에 모입니다.</p>
         </section>
       ) : (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

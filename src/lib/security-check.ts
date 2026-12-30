@@ -144,7 +144,7 @@ export async function runSecurityChecks(): Promise<SecurityCheck[]> {
     {
       id: "paper",
       title: "롤링페이퍼 암호화",
-      detail: "이름과 편지 내용이 암호문으로 저장되어 있는지 확인합니다.",
+      detail: "이름과 메시지 내용이 암호문으로 저장되어 있는지 확인합니다.",
       passed: paperEncrypted,
     },
     {

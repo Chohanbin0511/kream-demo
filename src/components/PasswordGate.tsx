@@ -72,7 +72,7 @@ export default function PasswordGate() {
           새 아이디 만들기
         </button>
       </div>
-      <form className="space-y-4" onSubmit={submit}>
+      <form className="panel space-y-4 p-5" onSubmit={submit}>
         <label className="block text-sm text-[var(--muted)]">
           아이디
           <input
