@@ -1,7 +1,5 @@
 import { addReaction } from "@/lib/messages";
 
-export const dynamic = "force-dynamic";
-
 export async function POST(request: Request) {
   let body: unknown;
   try {

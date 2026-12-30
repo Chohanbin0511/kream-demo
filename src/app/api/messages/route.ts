@@ -1,7 +1,5 @@
 import { createMessage, listMessages, listReactions, type NewMessageInput } from "@/lib/messages";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   const [messages, reactions] = await Promise.all([listMessages(), listReactions()]);
   return Response.json(

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Gowun_Dodum, Nanum_Myeongjo, Nanum_Pen_Script, Noto_Sans_KR } from "next/font/google";
+import { Gowun_Dodum, IBM_Plex_Sans_KR, Nanum_Myeongjo, Nanum_Pen_Script } from "next/font/google";
 import "./globals.css";
 
-const sans = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const sans = IBM_Plex_Sans_KR({
   variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const serif = Nanum_Myeongjo({
@@ -27,28 +27,22 @@ const round = Gowun_Dodum({
 });
 
 export const metadata: Metadata = {
-  title: "롤링페이퍼",
-  description: "링크로 마음을 남기고, 도착한 편지를 모아 보는 롤링페이퍼",
+  title: "우리 가족",
+  description: "가족 캘린더와 롤링페이퍼를 한곳에서 오가며 봅니다.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={`${sans.variable} ${serif.variable} ${hand.variable} ${round.variable} h-full antialiased`}>
       <head>
-        <meta property="og:title" content="롤링페이퍼" />
+        <meta property="og:title" content="우리 가족" />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </head>
-      <body className={`${sans.variable} ${serif.variable} ${hand.variable} ${round.variable} antialiased`}>
-        {children}
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

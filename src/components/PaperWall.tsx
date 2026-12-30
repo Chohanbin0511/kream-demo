@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { AppNav } from "@/components/AppNav";
 import { MessageCard } from "@/components/MessageCard";
 import { MessageModal } from "@/components/MessageModal";
 import type { PaperMessage, PaperReaction } from "@/lib/paper";
@@ -11,11 +12,16 @@ type PaperPayload = {
   reactions: PaperReaction[];
 };
 
-export function PaperWall() {
-  const [messages, setMessages] = useState<PaperMessage[]>([]);
-  const [reactions, setReactions] = useState<PaperReaction[]>([]);
+type PaperWallProps = {
+  initialMessages: PaperMessage[];
+  initialReactions: PaperReaction[];
+};
+
+export function PaperWall({ initialMessages, initialReactions }: PaperWallProps) {
+  const [messages, setMessages] = useState<PaperMessage[]>(initialMessages);
+  const [reactions, setReactions] = useState<PaperReaction[]>(initialReactions);
   const [selected, setSelected] = useState<PaperMessage | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
@@ -33,10 +39,6 @@ export function PaperWall() {
       setLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   async function copyShareLink() {
     const url = `${window.location.origin}/write`;
@@ -70,6 +72,7 @@ export function PaperWall() {
 
   return (
     <main className="paper-shell">
+      <AppNav />
       <header className="paper-card mb-6 p-6 sm:p-8">
         <p className="text-sm tracking-[0.2em] text-[var(--muted)]">ROLLING PAPER</p>
         <h1 className="hand-title mt-2 text-5xl sm:text-6xl">롤링페이퍼</h1>

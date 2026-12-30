@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
+import { AppNav } from "@/components/AppNav";
 import {
   AVATARS,
   COLORS,
@@ -56,7 +57,7 @@ export function WriteForm() {
       if (!response.ok) {
         throw new Error(data.error ?? "메시지를 남기지 못했어요.");
       }
-      router.push("/");
+      router.push("/rolling");
       router.refresh();
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "메시지를 남기지 못했어요.");
@@ -66,8 +67,9 @@ export function WriteForm() {
 
   return (
     <main className="paper-shell">
+      <AppNav />
       <div className="mb-5 flex items-center justify-between gap-3">
-        <Link href="/" className="text-sm text-[var(--muted)]">
+        <Link href="/rolling" className="text-sm text-[var(--muted)]">
           ← 롤링페이퍼로 돌아가기
         </Link>
       </div>
