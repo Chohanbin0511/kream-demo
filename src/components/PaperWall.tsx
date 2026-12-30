@@ -14,6 +14,7 @@ type PaperPayload = {
 };
 
 type PaperWallProps = {
+  ownerId: string;
   initialMessages: PaperMessage[];
   initialReactions: PaperReaction[];
 };
@@ -24,7 +25,7 @@ async function fetchPaper(): Promise<PaperPayload> {
   return (await response.json()) as PaperPayload;
 }
 
-export function PaperWall({ initialMessages, initialReactions }: PaperWallProps) {
+export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperWallProps) {
   const [messages, setMessages] = useState<PaperMessage[]>(initialMessages);
   const [reactions, setReactions] = useState<PaperReaction[]>(initialReactions);
   const [selected, setSelected] = useState<PaperMessage | null>(null);
@@ -60,6 +61,11 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
     };
   }, []);
 
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.reload();
+  }
+
   async function react(emoji: string) {
     setReactions((current) =>
       current.map((reaction) =>
@@ -83,15 +89,24 @@ export function PaperWall({ initialMessages, initialReactions }: PaperWallProps)
     <main className="paper-shell">
       <AppNav />
       <header className="paper-card mb-6 p-6 sm:p-8">
-        <p className="text-sm tracking-[0.2em] text-[var(--muted)]">ROLLING PAPER</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-sm tracking-[0.2em] text-[var(--muted)]">ROLLING PAPER</p>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm"
+          >
+            나가기
+          </button>
+        </div>
         <h1 className="hand-title mt-2 text-5xl sm:text-6xl">롤링페이퍼</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-[var(--muted)]">
-          링크를 받은 사람이 마음을 남기면, 편지가 여기에 모여요. 카드를 누르면 전체 내용을 읽을 수 있습니다.
+          {ownerId} 아이디의 롤링페이퍼입니다. 링크를 받은 사람이 마음을 남기면, 편지가 여기에 모여요.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ShareWriteLink />
+          <ShareWriteLink ownerId={ownerId} />
           <Link
-            href="/write"
+            href={`/write/${ownerId}`}
             className="rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-medium"
           >
             나도 마음 남기기

@@ -8,6 +8,7 @@ import {
   MAX_CONTENT,
   MAX_MESSAGES,
   MAX_SENDER,
+  REACTION_EMOJIS,
   isAvatar,
   isColorId,
   isFontId,
@@ -144,21 +145,42 @@ export async function ensureEncryptedMessages(): Promise<void> {
   await paperCache.encryptedPaper;
 }
 
-export async function listMessages(): Promise<PaperMessage[]> {
+async function ensureOwnerReactions(ownerId: string): Promise<void> {
+  for (const emoji of REACTION_EMOJIS) {
+    await sql(
+      `insert into paper_reactions (owner_id, emoji, count)
+       values ($1, $2, 0)
+       on conflict (owner_id, emoji) do nothing`,
+      [ownerId, emoji],
+    );
+  }
+}
+
+export async function paperAccountExists(ownerId: string): Promise<boolean> {
+  const rows = await sql<{ id: string }>("select id from calendar_accounts where id = $1", [ownerId]);
+  return rows.length > 0;
+}
+
+export async function listMessages(ownerId: string): Promise<PaperMessage[]> {
   await ensureEncryptedMessages();
   const rows = await sql<MessageRow>(
     `select id, sender, relationship, content, font, color, avatar, secret, created_at
      from messages
+     where owner_id = $1
      order by created_at desc
-     limit $1`,
-    [MAX_MESSAGES],
+     limit $2`,
+    [ownerId, MAX_MESSAGES],
   );
   const messages = await Promise.all(rows.map(mapMessage));
   return messages.filter((message): message is PaperMessage => message !== null);
 }
 
-export async function listReactions(): Promise<PaperReaction[]> {
-  const rows = await sql<ReactionRow>("select emoji, count from reactions order by emoji");
+export async function listReactions(ownerId: string): Promise<PaperReaction[]> {
+  await ensureOwnerReactions(ownerId);
+  const rows = await sql<ReactionRow>(
+    "select emoji, count from paper_reactions where owner_id = $1 order by emoji",
+    [ownerId],
+  );
   return rows
     .filter((row): row is ReactionRow & { emoji: ReactionEmoji } => isReactionEmoji(row.emoji))
     .map((row) => ({ emoji: row.emoji, count: Number(row.count) }));
@@ -174,7 +196,10 @@ export type NewMessageInput = {
   website?: unknown;
 };
 
-export async function createMessage(input: NewMessageInput): Promise<PaperMessage> {
+export async function createMessage(ownerId: string, input: NewMessageInput): Promise<PaperMessage> {
+  if (!(await paperAccountExists(ownerId))) {
+    throw new Error("이 롤링페이퍼를 찾을 수 없어요.");
+  }
   if (typeof input.website === "string" && input.website.trim() !== "") {
     throw new Error("invalid");
   }
@@ -196,15 +221,19 @@ export async function createMessage(input: NewMessageInput): Promise<PaperMessag
   }
 
   await ensureEncryptedMessages();
-  const countRows = await sql<{ count: string | number }>("select count(*)::int as count from messages");
+  const countRows = await sql<{ count: string | number }>(
+    "select count(*)::int as count from messages where owner_id = $1",
+    [ownerId],
+  );
   if (Number(countRows[0]?.count ?? 0) >= MAX_MESSAGES) {
     throw new Error("롤링페이퍼가 가득 찼어요.");
   }
 
   const inserted = await sql<{ id: string | number; created_at: Date | string }>(
-    `insert into messages (sender, relationship, content, font, color, avatar)
-     values ('', 'encrypted', '', 'encrypted', 'encrypted', 'encrypted')
+    `insert into messages (owner_id, sender, relationship, content, font, color, avatar)
+     values ($1, '', 'encrypted', '', 'encrypted', 'encrypted', 'encrypted')
      returning id, created_at`,
+    [ownerId],
   );
   const createdRow = inserted[0];
   if (!createdRow) {
@@ -233,10 +262,14 @@ export async function createMessage(input: NewMessageInput): Promise<PaperMessag
   return created;
 }
 
-export async function addReaction(emoji: unknown): Promise<PaperReaction[]> {
+export async function addReaction(ownerId: string, emoji: unknown): Promise<PaperReaction[]> {
   if (typeof emoji !== "string" || !isReactionEmoji(emoji)) {
     throw new Error("지원하지 않는 이모지예요.");
   }
-  await sql("update reactions set count = count + 1 where emoji = $1", [emoji]);
-  return listReactions();
+  await ensureOwnerReactions(ownerId);
+  await sql(
+    "update paper_reactions set count = count + 1 where owner_id = $1 and emoji = $2",
+    [ownerId, emoji],
+  );
+  return listReactions(ownerId);
 }
