@@ -110,6 +110,10 @@ export default function PasswordGate() {
         <Link href="/security" className="text-sm text-[var(--muted)]">
           기록이 어떻게 잠기는지 보기
         </Link>
+        {" · "}
+        <Link href="/newyear" className="text-sm text-[var(--muted)]">
+          새해 폭죽
+        </Link>
       </p>
     </main>
   );

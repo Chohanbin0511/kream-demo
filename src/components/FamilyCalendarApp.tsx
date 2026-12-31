@@ -677,6 +677,10 @@ export default function FamilyCalendarApp({
         <Link href="/security" className="text-sm text-[var(--muted)]">
           보안 점검 보기
         </Link>
+        {" · "}
+        <Link href="/newyear" className="text-sm text-[var(--muted)]">
+          새해 폭죽
+        </Link>
       </p>
     </main>
   );

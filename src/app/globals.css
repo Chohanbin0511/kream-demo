@@ -270,3 +270,62 @@ button {
 .toast {
   background: rgba(29, 29, 31, 0.92);
 }
+
+.fireworks-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #070c1c;
+  color: #f7f1e3;
+}
+
+.fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fireworks-copy {
+  position: relative;
+  z-index: 1;
+  width: min(560px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 32px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fireworks-kicker {
+  margin: 0 0 8px;
+  color: #d7c7a1;
+  font-size: 14px;
+}
+
+.fireworks-name {
+  margin: 0 0 8px;
+  color: #f0d48a;
+  font-size: clamp(28px, 7vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+
+.fireworks-copy h1 {
+  margin: 0;
+  font-size: clamp(28px, 7vw, 44px);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+}
+
+.fireworks-copy p {
+  margin: 12px 0 0;
+  color: #d5d8e4;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.fireworks-count {
+  font-variant-numeric: tabular-nums;
+}
