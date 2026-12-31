@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createSeaStars, drawEastSea, seoulHour, skyAt, type SeaLight } from "@/lib/east-sea-sky";
+import {
+  createSeaStars,
+  createShootingStar,
+  drawEastSea,
+  shouldSpawnShootingStar,
+  skyAtAltitude,
+  solarPosition,
+  type SeaLight,
+  type ShootingStar,
+} from "@/lib/east-sea-sky";
 import { createWishDeck } from "@/lib/newyear-wishes";
 
 type Particle = {
@@ -50,13 +59,15 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
-    const stars = createSeaStars(96);
+    const stars = createSeaStars(110);
+    const shootingStars: ShootingStar[] = [];
     const nextWish = createWishDeck();
     const wishTimers: number[] = [];
     let wishId = 0;
     let frame = 0;
     let width = 0;
     let height = 0;
+    let clicks = 0;
     let shownLight: SeaLight = "night";
 
     function resize() {
@@ -104,16 +115,27 @@ export default function FireworksShow({ name }: { name: string }) {
         targetY: Math.max(80, clientY),
         color: pickColor(),
       });
+      clicks += 1;
+      if (shootingStars.length === 0 && shouldSpawnShootingStar(clicks, Math.random())) {
+        shootingStars.push(createShootingStar(width, height, Math.random()));
+      }
     }
 
     function draw() {
-      const hour = seoulHour();
-      const sky = skyAt(hour);
+      const now = new Date();
+      const sky = skyAtAltitude(solarPosition(now).altitude);
       if (sky.light !== shownLight) {
         shownLight = sky.light;
         setLight(sky.light);
       }
-      drawEastSea(context, width, height, performance.now(), hour, stars);
+      for (let index = shootingStars.length - 1; index >= 0; index -= 1) {
+        const star = shootingStars[index];
+        star.x += star.vx;
+        star.y += star.vy;
+        star.life -= 0.012;
+        if (star.life <= 0 || star.x < -80 || star.x > width + 80) shootingStars.splice(index, 1);
+      }
+      drawEastSea(context, width, height, performance.now(), now, stars, shootingStars);
 
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
