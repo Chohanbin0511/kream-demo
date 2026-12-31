@@ -44,6 +44,7 @@
     "src/lib/record-crypto.test.ts",
     "src/lib/content.test.ts",
     "src/lib/weather.test.ts",
-    "src/lib/holidays.test.ts"
+    "src/lib/holidays.test.ts",
+    "src/lib/newyear-wishes.test.ts"
   ]
 }
