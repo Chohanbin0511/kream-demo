@@ -131,7 +131,7 @@ export function PaperWall({ ownerId, initialMessages, initialReactions }: PaperW
           <figcaption className="mb-2 text-sm text-[var(--muted)]">링크를 보내면 이렇게 보여요</figcaption>
           <img
             src="/og.jpg"
-            alt="우리 가족 공유 카드"
+            alt="오늘 한 장 공유 카드"
             width={1200}
             height={630}
             className="share-preview-image"

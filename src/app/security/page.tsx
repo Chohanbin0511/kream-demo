@@ -31,7 +31,7 @@ async function SecurityReport() {
     <main className="page">
       <AppNav />
       <header className="mb-8">
-        <p className="kicker">우리 가족</p>
+        <p className="kicker">오늘 한 장</p>
         <h1 className="m-0 text-[34px] font-semibold tracking-[-0.04em]">보안 점검</h1>
         <p className="mt-2 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           이름이나 날짜는 보여 주지 않고, 잠금이 잘 됐는지만 확인해요.

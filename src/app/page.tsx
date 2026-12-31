@@ -15,7 +15,7 @@ export default function Home() {
 function HomeFallback() {
   return (
     <main className="page">
-      <h1 className="text-3xl font-semibold">우리 가족</h1>
+      <h1 className="text-3xl font-semibold">오늘 한 장</h1>
       <p className="mt-3 text-[var(--muted)]">화면을 여는 중이에요.</p>
     </main>
   );
