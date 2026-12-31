@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createSeaStars, drawEastSea, seoulHour, skyAt, type SeaLight } from "@/lib/east-sea-sky";
 import { createWishDeck } from "@/lib/newyear-wishes";
 
 type Particle = {
@@ -37,6 +38,7 @@ export default function FireworksShow({ name }: { name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [bursts, setBursts] = useState(0);
   const [wishes, setWishes] = useState<WishPop[]>([]);
+  const [light, setLight] = useState<SeaLight>("night");
 
   useEffect(() => {
     const surface = canvasRef.current;
@@ -48,12 +50,14 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
+    const stars = createSeaStars(96);
     const nextWish = createWishDeck();
     const wishTimers: number[] = [];
     let wishId = 0;
     let frame = 0;
     let width = 0;
     let height = 0;
+    let shownLight: SeaLight = "night";
 
     function resize() {
       const ratio = window.devicePixelRatio || 1;
@@ -102,19 +106,14 @@ export default function FireworksShow({ name }: { name: string }) {
       });
     }
 
-    function drawStars() {
-      context.fillStyle = "rgba(247, 241, 227, 0.7)";
-      for (let index = 0; index < 70; index += 1) {
-        const x = (((index * 97) % 1000) / 1000) * width;
-        const y = (((index * 53) % 1000) / 1000) * height * 0.72;
-        context.fillRect(x, y, index % 5 === 0 ? 2 : 1, index % 5 === 0 ? 2 : 1);
-      }
-    }
-
     function draw() {
-      context.fillStyle = "rgba(7, 12, 28, 0.28)";
-      context.fillRect(0, 0, width, height);
-      drawStars();
+      const hour = seoulHour();
+      const sky = skyAt(hour);
+      if (sky.light !== shownLight) {
+        shownLight = sky.light;
+        setLight(sky.light);
+      }
+      drawEastSea(context, width, height, performance.now(), hour, stars);
 
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
@@ -155,8 +154,6 @@ export default function FireworksShow({ name }: { name: string }) {
     }
 
     resize();
-    context.fillStyle = "#070c1c";
-    context.fillRect(0, 0, width, height);
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", onPointerDown);
     frame = window.requestAnimationFrame(draw);
@@ -170,7 +167,7 @@ export default function FireworksShow({ name }: { name: string }) {
   }, []);
 
   return (
-    <main className="fireworks-page">
+    <main className="fireworks-page" data-light={light}>
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
