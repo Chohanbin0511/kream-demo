@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { NEW_YEAR_WISHES, createWishDeck } from "./newyear-wishes.ts";
 
-test("new year wishes stay near two hundred unique lines", () => {
-  assert.ok(NEW_YEAR_WISHES.length >= 190 && NEW_YEAR_WISHES.length <= 220);
+test("new year wishes keep more than a thousand unique lines", () => {
+  assert.ok(NEW_YEAR_WISHES.length >= 1000);
   assert.equal(new Set(NEW_YEAR_WISHES).size, NEW_YEAR_WISHES.length);
   for (const wish of NEW_YEAR_WISHES) {
     assert.ok(wish.length >= 8 && wish.length <= 42, wish);
+    assert.ok(wish.endsWith("길"), wish);
   }
 });
 
