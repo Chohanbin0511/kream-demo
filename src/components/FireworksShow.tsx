@@ -193,7 +193,7 @@ export default function FireworksShow({ name }: { name: string }) {
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
-        <h1>덕담길?</h1>
+        <h1>새해 덕담</h1>
         {bursts === 0 ? null : (
           <p className="fireworks-count" aria-live="polite">
             폭죽 {bursts}번

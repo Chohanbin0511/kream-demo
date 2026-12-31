@@ -679,7 +679,7 @@ export default function FamilyCalendarApp({
         </Link>
         {" · "}
         <Link href="/newyear" className="text-sm text-[var(--muted)]">
-          덕담길?
+          새해 덕담
         </Link>
       </p>
     </main>

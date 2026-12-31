@@ -22,7 +22,7 @@ function NewYearFallback() {
   return (
     <main className="fireworks-page">
       <div className="fireworks-copy">
-        <h1>덕담길?</h1>
+        <h1>새해 덕담</h1>
       </div>
     </main>
   );
