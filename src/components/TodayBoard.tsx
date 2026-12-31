@@ -2,26 +2,22 @@
 
 import Link from "next/link";
 import { AppNav } from "@/components/AppNav";
-import {
-  activitiesForDate,
-  nightNoteForDate,
-  promptForDate,
-  seasonNote,
-  weekendPlanForDate,
-} from "@/lib/content";
+import { DayNote } from "@/components/DayNote";
 import { daysBetween, formatDday, formatSolarLabel, occurrenceDate, todayInSeoul } from "@/lib/calendar";
+import type { DayBrief } from "@/lib/day-brief";
 import type { CalendarOccurrence } from "@/lib/types";
 
 export function TodayBoard({
   ownerId,
   upcoming,
+  brief,
 }: {
   ownerId: string;
   upcoming: CalendarOccurrence[];
+  brief: DayBrief;
 }) {
   const today = todayInSeoul();
   const next = upcoming[0];
-  const activities = activitiesForDate(today, 3);
 
   return (
     <main className="page">
@@ -36,7 +32,7 @@ export function TodayBoard({
 
       <section className="panel mb-4 p-5">
         <p className="kicker">오늘의 질문</p>
-        <h2 className="mt-1 mb-0 text-2xl font-semibold tracking-[-0.03em]">{promptForDate(today)}</h2>
+        <h2 className="mt-1 mb-0 text-2xl font-semibold tracking-[-0.03em]">{brief.prompt}</h2>
         <p className="mt-3 mb-0 text-[15px] leading-6 text-[var(--muted)]">
           바로 답을 써도 되고, 가족에게 링크를 보내 답을 받아도 돼요.
         </p>
@@ -79,9 +75,9 @@ export function TodayBoard({
 
       <section className="panel mb-4 p-5">
         <p className="kicker">오늘의 활동</p>
-        <p className="mt-1 mb-4 text-[15px] leading-6 text-[var(--muted)]">{seasonNote(today.month)}</p>
+        <DayNote brief={brief} />
         <ul className="m-0 grid list-none gap-3 p-0">
-          {activities.map((activity) => (
+          {brief.activities.map((activity) => (
             <li key={activity.title} className="rounded-[18px] bg-[#f5f5f7] px-4 py-3">
               <strong className="block text-[17px]">{activity.title}</strong>
               <span className="mt-1 block text-sm leading-6 text-[var(--muted)]">{activity.detail}</span>
@@ -92,12 +88,12 @@ export function TodayBoard({
 
       <section className="panel mb-4 p-5">
         <p className="kicker">이번 주말</p>
-        <p className="mt-1 mb-0 text-[17px] leading-7">{weekendPlanForDate(today)}</p>
+        <p className="mt-1 mb-0 text-[17px] leading-7">{brief.weekendPlan}</p>
       </section>
 
       <section className="panel p-5">
         <p className="kicker">밤 인사</p>
-        <p className="mt-1 mb-0 text-[17px] leading-7">{nightNoteForDate(today)}</p>
+        <p className="mt-1 mb-0 text-[17px] leading-7">{brief.nightNote}</p>
       </section>
     </main>
   );

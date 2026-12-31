@@ -200,6 +200,54 @@ export const NIGHT_NOTES = [
   "오늘의 피로는 오늘의 것으로 두고 주무세요.",
 ] as const;
 
+export const HOLIDAY_PROMPTS = [
+  "쉬는 날에 제일 하고 싶은 일은?",
+  "오늘은 누구와 같이 있고 싶나요?",
+  "쉬는 날 꼭 먹고 싶은 음식은?",
+  "오늘은 누구에게 먼저 연락하고 싶나요?",
+  "쉬는 날 아침은 어떤 모습이면 좋겠어요?",
+  "오늘 하루를 천천히 보낸다면 뭐부터 할까요?",
+] as const;
+
+export const RAIN_PROMPTS = [
+  "비 오는 날 듣고 싶은 소리는?",
+  "창밖이 흐릴 때 생각나는 사람은?",
+  "비 오는 날 집에서 하고 싶은 일은?",
+  "비 오는 날 먹고 싶은 음식은?",
+  "우산 없이 걷고 싶은 곳이 있나요?",
+  "비 오는 날의 기억 중 남아 있는 장면은?",
+] as const;
+
+export const SNOW_PROMPTS = [
+  "눈 오는 날 생각나는 기억은?",
+  "눈 오는 날 먹고 싶은 음식은?",
+  "창밖에 눈이 오면 제일 먼저 뭐 하고 싶나요?",
+  "눈 오는 날 같이 있고 싶은 사람은?",
+  "눈 오는 날 듣고 싶은 노래는?",
+  "첫눈 오면 누구에게 먼저 말하고 싶나요?",
+] as const;
+
+export const RAIN_WEEKEND_PLANS = [
+  "늦잠 자고, 집에서 영화 한 편 보고, 따뜻한 거 먹기",
+  "창밖 보면서 사진 정리하고, 그중 한 장으로 이야기하기",
+  "거실에 돗자리 펴고 간식 먹기",
+  "각자 할 일 한 시간, 그다음엔 같이 게임하기",
+  "실내에서 보드게임 하고, 저녁엔 같이 요리하기",
+] as const;
+
+export const SNOW_WEEKEND_PLANS = [
+  "눈 구경하고, 들어와 따뜻한 거 마시기",
+  "집에서 간식 만들고, 창밖 사진 한 장 남기기",
+  "짧은 눈길 산책 뒤 영화 한 편 보기",
+  "어릴 때 눈 오던 날 이야기 나누기",
+  "담요 덮고 같이 쉬다가 저녁 메뉴 정하기",
+] as const;
+
+export type DayMood = {
+  holidays: readonly string[];
+  weatherKind: "clear" | "cloud" | "rain" | "snow" | "storm" | "fog" | null;
+};
+
 export function isOccasion(value: string): value is Occasion {
   return (OCCASIONS as readonly string[]).includes(value);
 }
@@ -232,11 +280,81 @@ export function nightNoteForDate(date: ContentDate = todayInSeoul()): string {
   return pickByDate(NIGHT_NOTES, date, 7);
 }
 
+function indoorActivity(activity: FamilyActivity): boolean {
+  return activity.tags.includes("집") || !activity.tags.includes("밖");
+}
+
+export function activitiesForMood(mood: DayMood): FamilyActivity[] {
+  switch (mood.weatherKind) {
+    case "rain":
+    case "snow":
+    case "storm":
+      return FAMILY_ACTIVITIES.filter(indoorActivity);
+    case "clear":
+    case "cloud":
+    case "fog":
+    case null:
+      return [...FAMILY_ACTIVITIES];
+    default: {
+      const exhaustive: never = mood.weatherKind;
+      return exhaustive;
+    }
+  }
+}
+
+export function promptForDay(date: ContentDate, mood: DayMood): string {
+  if (mood.holidays.length > 0) return pickByDate(HOLIDAY_PROMPTS, date, 11);
+  switch (mood.weatherKind) {
+    case "rain":
+    case "storm":
+      return pickByDate(RAIN_PROMPTS, date, 13);
+    case "snow":
+      return pickByDate(SNOW_PROMPTS, date, 17);
+    case "clear":
+    case "cloud":
+    case "fog":
+    case null:
+      return promptForDate(date);
+    default: {
+      const exhaustive: never = mood.weatherKind;
+      return exhaustive;
+    }
+  }
+}
+
+export function weekendPlanForDay(date: ContentDate, mood: DayMood): string {
+  switch (mood.weatherKind) {
+    case "rain":
+    case "storm":
+      return pickByDate(RAIN_WEEKEND_PLANS, date, 3);
+    case "snow":
+      return pickByDate(SNOW_WEEKEND_PLANS, date, 5);
+    case "clear":
+    case "cloud":
+    case "fog":
+    case null:
+      return weekendPlanForDate(date);
+    default: {
+      const exhaustive: never = mood.weatherKind;
+      return exhaustive;
+    }
+  }
+}
+
 export function activitiesForDate(date: ContentDate = todayInSeoul(), count = 3): FamilyActivity[] {
-  if (FAMILY_ACTIVITIES.length === 0) return [];
-  const start = Math.abs(dayNumber(date)) % FAMILY_ACTIVITIES.length;
-  return Array.from({ length: Math.min(count, FAMILY_ACTIVITIES.length) }, (_, offset) => {
-    return FAMILY_ACTIVITIES[(start + offset) % FAMILY_ACTIVITIES.length] as FamilyActivity;
+  return pickActivities(FAMILY_ACTIVITIES, date, count);
+}
+
+export function activitiesForDay(date: ContentDate, mood: DayMood, count = 3): FamilyActivity[] {
+  const pool = activitiesForMood(mood);
+  return pickActivities(pool.length > 0 ? pool : FAMILY_ACTIVITIES, date, count);
+}
+
+function pickActivities(pool: readonly FamilyActivity[], date: ContentDate, count: number): FamilyActivity[] {
+  if (pool.length === 0) return [];
+  const start = Math.abs(dayNumber(date)) % pool.length;
+  return Array.from({ length: Math.min(count, pool.length) }, (_, offset) => {
+    return pool[(start + offset) % pool.length] as FamilyActivity;
   });
 }
 
@@ -246,6 +364,38 @@ export function seasonNote(month: number): string {
   if (month <= 8) return "여름이에요. 해 진 뒤 가벼운 외출이 잘 맞아요.";
   if (month <= 11) return "가을이에요. 사진과 산책을 같이 하기 좋아요.";
   return "이번 달 활동을 천천히 골라 보세요.";
+}
+
+export function dayNote(
+  month: number,
+  mood: DayMood,
+  weatherText: string | null,
+): string {
+  const parts: string[] = [];
+  if (mood.holidays.length > 0) {
+    parts.push(`오늘은 ${mood.holidays.join(", ")}이에요.`);
+  }
+  if (weatherText) parts.push(weatherText);
+  if (parts.length === 0) return seasonNote(month);
+  switch (mood.weatherKind) {
+    case "rain":
+    case "storm":
+      parts.push("밖보다는 집에서 할 일이 잘 맞아요.");
+      break;
+    case "snow":
+      parts.push("눈 오는 날이라 따뜻한 실내 활동을 먼저 골랐어요.");
+      break;
+    case "clear":
+    case "cloud":
+    case "fog":
+    case null:
+      break;
+    default: {
+      const exhaustive: never = mood.weatherKind;
+      return exhaustive;
+    }
+  }
+  return parts.join(" ");
 }
 
 export function phrasesFor(occasion: Occasion): readonly string[] {

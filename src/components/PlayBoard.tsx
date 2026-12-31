@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { MessageModal } from "@/components/MessageModal";
-import { activitiesForDate, promptForDate } from "@/lib/content";
-import { todayInSeoul } from "@/lib/calendar";
+import type { DayBrief } from "@/lib/day-brief";
 import type { PaperMessage } from "@/lib/paper";
 import type { FamilyMember } from "@/lib/types";
 
@@ -20,15 +19,16 @@ function shuffle<T>(items: T[]): T[] {
 export function PlayBoard({
   members,
   messages,
+  brief,
 }: {
   members: FamilyMember[];
   messages: PaperMessage[];
+  brief: DayBrief;
 }) {
-  const today = todayInSeoul();
   const [picked, setPicked] = useState<PaperMessage | null>(null);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizAnswer, setQuizAnswer] = useState("");
-  const mission = activitiesForDate(today, 1)[0];
+  const mission = brief.mission;
 
   const quiz = useMemo(() => {
     if (members.length < 2) return null;
@@ -116,11 +116,12 @@ export function PlayBoard({
 
       <section className="panel mb-4 p-5">
         <p className="kicker">오늘의 질문</p>
-        <p className="mt-1 mb-0 text-[17px] leading-7">{promptForDate(today)}</p>
+        <p className="mt-1 mb-0 text-[17px] leading-7">{brief.prompt}</p>
       </section>
 
       <section className="panel p-5">
         <p className="kicker">오늘의 미션</p>
+        <p className="mt-1 mb-3 text-[15px] leading-6 text-[var(--muted)]">{brief.note}</p>
         {mission ? (
           <>
             <h2 className="mt-1 mb-0 text-2xl font-semibold tracking-[-0.03em]">{mission.title}</h2>

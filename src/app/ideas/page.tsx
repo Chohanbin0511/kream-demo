@@ -4,6 +4,7 @@ import { AppNav } from "@/components/AppNav";
 import { IdeasBoard } from "@/components/IdeasBoard";
 import PasswordGate from "@/components/PasswordGate";
 import { getSessionOwner } from "@/lib/auth";
+import { loadDayBrief } from "@/lib/day-brief";
 
 export default function IdeasRoute() {
   return (
@@ -27,5 +28,5 @@ async function IdeasPage() {
   await connection();
   const ownerId = await getSessionOwner();
   if (!ownerId) return <PasswordGate />;
-  return <IdeasBoard />;
+  return <IdeasBoard brief={await loadDayBrief()} />;
 }
