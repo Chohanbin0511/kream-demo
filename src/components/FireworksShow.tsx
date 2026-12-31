@@ -100,7 +100,7 @@ export default function FireworksShow({ name }: { name: string }) {
       const id = wishId;
       const text = nextWish();
       const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
-      setWishes((current) => [...current.slice(-3), { id, text, x: left, y }]);
+      setWishes((current) => [...current.slice(-2), { id, text, x: left, y }]);
       wishTimers.push(
         window.setTimeout(() => {
           setWishes((current) => current.filter((wish) => wish.id !== id));
