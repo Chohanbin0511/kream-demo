@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { WriteForm } from "@/components/WriteForm";
 import { isOccasion, type Occasion } from "@/lib/content";
+import { loadDayBrief } from "@/lib/day-brief";
 import { normalizeCalendarId } from "@/lib/family";
 import { paperAccountExists } from "@/lib/messages";
 
@@ -39,11 +40,13 @@ async function OwnerWriteForm({
   if (!ownerId || !(await paperAccountExists(ownerId))) notFound();
   const occasionValue = typeof query.occasion === "string" ? query.occasion : "";
   const initialOccasion: Occasion | undefined = isOccasion(occasionValue) ? occasionValue : undefined;
+  const brief = await loadDayBrief();
   return (
     <WriteForm
       ownerId={ownerId}
       initialPrompt={query.prompt === "today"}
       initialOccasion={initialOccasion}
+      todayPrompt={brief.prompt}
     />
   );
 }

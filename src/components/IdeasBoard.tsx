@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AppNav } from "@/components/AppNav";
+import { DayNote } from "@/components/DayNote";
 import {
   ACTIVITY_TAGS,
   NIGHT_NOTES,
@@ -9,10 +10,16 @@ import {
   activitiesForTag,
   type ActivityTag,
 } from "@/lib/content";
+import type { DayBrief } from "@/lib/day-brief";
 
-export function IdeasBoard() {
+export function IdeasBoard({ brief }: { brief: DayBrief }) {
   const [tag, setTag] = useState<ActivityTag>("전체");
-  const activities = activitiesForTag(tag);
+  const tagged = activitiesForTag(tag);
+  const preferred = new Set(brief.activities.map((activity) => activity.title));
+  const activities =
+    tag === "전체"
+      ? [...tagged].sort((left, right) => Number(preferred.has(right.title)) - Number(preferred.has(left.title)))
+      : tagged;
 
   return (
     <main className="page">
@@ -27,6 +34,7 @@ export function IdeasBoard() {
 
       <section className="panel mb-4 p-5">
         <p className="kicker">활동</p>
+        <DayNote brief={brief} />
         <div className="mt-3 mb-4 flex flex-wrap gap-2">
           {ACTIVITY_TAGS.map((item) => (
             <button key={item} type="button" className="chip" data-active={tag === item} onClick={() => setTag(item)}>
@@ -46,6 +54,7 @@ export function IdeasBoard() {
 
       <section className="panel mb-4 p-5">
         <p className="kicker">주말 코스</p>
+        <p className="mt-1 mb-3 text-[15px] leading-6 text-[var(--muted)]">오늘은 {brief.weekendPlan}</p>
         <ul className="mt-3 mb-0 grid list-none gap-3 p-0">
           {WEEKEND_PLANS.map((plan) => (
             <li key={plan} className="rounded-[18px] bg-[#f5f5f7] px-4 py-3 text-[15px] leading-6">

@@ -5,6 +5,7 @@ import PasswordGate from "@/components/PasswordGate";
 import { TodayBoard } from "@/components/TodayBoard";
 import { getSessionOwner } from "@/lib/auth";
 import { todayInSeoul, upcomingOccurrences } from "@/lib/calendar";
+import { loadDayBrief } from "@/lib/day-brief";
 import { FAMILY_STAGE } from "@/lib/family";
 import { listEvents, listMembers } from "@/lib/records";
 
@@ -31,10 +32,13 @@ async function TodayPage() {
   const ownerId = await getSessionOwner();
   if (!ownerId) return <PasswordGate />;
 
-  const [members, events] = await Promise.all([
+  const [members, events, brief] = await Promise.all([
     listMembers(ownerId, FAMILY_STAGE),
     listEvents(ownerId, FAMILY_STAGE),
+    loadDayBrief(),
   ]);
 
-  return <TodayBoard ownerId={ownerId} upcoming={upcomingOccurrences(members, events, todayInSeoul())} />;
+  return (
+    <TodayBoard ownerId={ownerId} upcoming={upcomingOccurrences(members, events, todayInSeoul())} brief={brief} />
+  );
 }

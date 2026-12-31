@@ -4,6 +4,7 @@ import { AppNav } from "@/components/AppNav";
 import PasswordGate from "@/components/PasswordGate";
 import { PlayBoard } from "@/components/PlayBoard";
 import { getSessionOwner } from "@/lib/auth";
+import { loadDayBrief } from "@/lib/day-brief";
 import { FAMILY_STAGE } from "@/lib/family";
 import { listMessages } from "@/lib/messages";
 import { listMembers } from "@/lib/records";
@@ -31,10 +32,11 @@ async function PlayPage() {
   const ownerId = await getSessionOwner();
   if (!ownerId) return <PasswordGate />;
 
-  const [members, messages] = await Promise.all([
+  const [members, messages, brief] = await Promise.all([
     listMembers(ownerId, FAMILY_STAGE),
     listMessages(ownerId),
+    loadDayBrief(),
   ]);
 
-  return <PlayBoard members={members} messages={messages} />;
+  return <PlayBoard members={members} messages={messages} brief={brief} />;
 }

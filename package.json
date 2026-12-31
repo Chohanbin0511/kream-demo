@@ -7,10 +7,11 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/calendar.test.ts src/lib/password.test.ts src/lib/family.test.ts src/lib/record-crypto.test.ts src/lib/content.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/calendar.test.ts src/lib/password.test.ts src/lib/family.test.ts src/lib/record-crypto.test.ts src/lib/content.test.ts src/lib/weather.test.ts src/lib/holidays.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@hyunbinseo/holidays-kr": "^5.2027.3",
     "korean-lunar-calendar": "^0.4.0",
     "next": "16.5.3",
     "pg": "^8.23.1",

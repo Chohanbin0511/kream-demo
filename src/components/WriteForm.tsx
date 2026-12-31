@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { ShareWriteLink } from "@/components/ShareWriteLink";
-import { OCCASIONS, phrasesFor, promptForDate, type Occasion } from "@/lib/content";
+import { OCCASIONS, phrasesFor, type Occasion } from "@/lib/content";
 import {
   AVATARS,
   COLORS,
@@ -22,10 +22,12 @@ export function WriteForm({
   ownerId,
   initialPrompt = false,
   initialOccasion,
+  todayPrompt,
 }: {
   ownerId: string;
   initialPrompt?: boolean;
   initialOccasion?: Occasion;
+  todayPrompt: string;
 }) {
   const [sender, setSender] = useState("");
   const [relationship, setRelationship] = useState<Relationship>("친구");
@@ -33,14 +35,14 @@ export function WriteForm({
   const [font, setFont] = useState<FontId>("sans");
   const [color, setColor] = useState<ColorId>("cream");
   const [avatar, setAvatar] = useState<Avatar>("😊");
-  const [content, setContent] = useState(initialPrompt ? promptForDate() : "");
+  const [content, setContent] = useState(initialPrompt ? todayPrompt : "");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const preview = useMemo(() => colorStyle(color), [color]);
-  const prompt = useMemo(() => promptForDate(), []);
+  const prompt = todayPrompt;
   const phrases = phrasesFor(occasion);
   const canSubmit = sender.trim() !== "" && content.trim() !== "" && !saving;
 

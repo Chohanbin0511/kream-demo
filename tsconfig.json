@@ -42,6 +42,8 @@
     "src/lib/password.test.ts",
     "src/lib/family.test.ts",
     "src/lib/record-crypto.test.ts",
-    "src/lib/content.test.ts"
+    "src/lib/content.test.ts",
+    "src/lib/weather.test.ts",
+    "src/lib/holidays.test.ts"
   ]
 }
