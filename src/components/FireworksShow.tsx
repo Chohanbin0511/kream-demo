@@ -173,13 +173,13 @@ export default function FireworksShow({ name }: { name: string }) {
     <main className="fireworks-page">
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
-        <p className="fireworks-kicker">새해 인사</p>
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
-        <h1>새해 복 많이 받으세요</h1>
-        <p>화면을 누르면 폭죽이 올라가요.</p>
-        <p className="fireworks-count" aria-live="polite">
-          {bursts === 0 ? "아직 터진 폭죽이 없어요." : `폭죽 ${bursts}번`}
-        </p>
+        <h1>덕담길?</h1>
+        {bursts === 0 ? null : (
+          <p className="fireworks-count" aria-live="polite">
+            폭죽 {bursts}번
+          </p>
+        )}
       </div>
       {wishes.map((wish) => (
         <p
