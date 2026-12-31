@@ -8,7 +8,7 @@ const choices = [
   { href: "/today", title: "오늘 해볼 것", detail: "오늘의 질문과 가까운 일정을 같이 봐요." },
   { href: "/play", title: "같이 놀기", detail: "메시지 한 장, 생일 퀴즈, 짧은 미션." },
   { href: "/ideas", title: "해볼 거리", detail: "집에서, 밖에서, 밤에 할 거리를 골라요." },
-  { href: "/newyear", title: "새해 폭죽", detail: "화면을 누르면 폭죽이 올라가요." },
+  { href: "/newyear", title: "새해 덕담", detail: "폭죽이 터질 때마다 덕담이 나와요." },
 ] as const;
 
 export function HomeMenu({ ownerId }: { ownerId: string }) {

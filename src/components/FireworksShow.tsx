@@ -1,6 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  createSeaStars,
+  createShootingStar,
+  drawEastSea,
+  shouldSpawnShootingStar,
+  skyAtAltitude,
+  solarPosition,
+  type SeaLight,
+  type ShootingStar,
+} from "@/lib/east-sea-sky";
 import { createWishDeck } from "@/lib/newyear-wishes";
 
 type Particle = {
@@ -37,6 +47,7 @@ export default function FireworksShow({ name }: { name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [bursts, setBursts] = useState(0);
   const [wishes, setWishes] = useState<WishPop[]>([]);
+  const [light, setLight] = useState<SeaLight>("night");
 
   useEffect(() => {
     const surface = canvasRef.current;
@@ -48,12 +59,16 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
+    const stars = createSeaStars(110);
+    const shootingStars: ShootingStar[] = [];
     const nextWish = createWishDeck();
     const wishTimers: number[] = [];
     let wishId = 0;
     let frame = 0;
     let width = 0;
     let height = 0;
+    let clicks = 0;
+    let shownLight: SeaLight = "night";
 
     function resize() {
       const ratio = window.devicePixelRatio || 1;
@@ -85,7 +100,7 @@ export default function FireworksShow({ name }: { name: string }) {
       const id = wishId;
       const text = nextWish();
       const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
-      setWishes((current) => [...current.slice(-3), { id, text, x: left, y }]);
+      setWishes((current) => [...current.slice(-2), { id, text, x: left, y }]);
       wishTimers.push(
         window.setTimeout(() => {
           setWishes((current) => current.filter((wish) => wish.id !== id));
@@ -100,21 +115,27 @@ export default function FireworksShow({ name }: { name: string }) {
         targetY: Math.max(80, clientY),
         color: pickColor(),
       });
-    }
-
-    function drawStars() {
-      context.fillStyle = "rgba(247, 241, 227, 0.7)";
-      for (let index = 0; index < 70; index += 1) {
-        const x = (((index * 97) % 1000) / 1000) * width;
-        const y = (((index * 53) % 1000) / 1000) * height * 0.72;
-        context.fillRect(x, y, index % 5 === 0 ? 2 : 1, index % 5 === 0 ? 2 : 1);
+      clicks += 1;
+      if (shootingStars.length === 0 && shouldSpawnShootingStar(clicks, Math.random())) {
+        shootingStars.push(createShootingStar(width, height, Math.random()));
       }
     }
 
     function draw() {
-      context.fillStyle = "rgba(7, 12, 28, 0.28)";
-      context.fillRect(0, 0, width, height);
-      drawStars();
+      const now = new Date();
+      const sky = skyAtAltitude(solarPosition(now).altitude);
+      if (sky.light !== shownLight) {
+        shownLight = sky.light;
+        setLight(sky.light);
+      }
+      for (let index = shootingStars.length - 1; index >= 0; index -= 1) {
+        const star = shootingStars[index];
+        star.x += star.vx;
+        star.y += star.vy;
+        star.life -= 0.012;
+        if (star.life <= 0 || star.x < -80 || star.x > width + 80) shootingStars.splice(index, 1);
+      }
+      drawEastSea(context, width, height, performance.now(), now, stars, shootingStars);
 
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
@@ -155,8 +176,6 @@ export default function FireworksShow({ name }: { name: string }) {
     }
 
     resize();
-    context.fillStyle = "#070c1c";
-    context.fillRect(0, 0, width, height);
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", onPointerDown);
     frame = window.requestAnimationFrame(draw);
@@ -170,16 +189,16 @@ export default function FireworksShow({ name }: { name: string }) {
   }, []);
 
   return (
-    <main className="fireworks-page">
+    <main className="fireworks-page" data-light={light}>
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
-        <p className="fireworks-kicker">새해 인사</p>
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
-        <h1>새해 복 많이 받으세요</h1>
-        <p>화면을 누르면 폭죽이 올라가요.</p>
-        <p className="fireworks-count" aria-live="polite">
-          {bursts === 0 ? "아직 터진 폭죽이 없어요." : `폭죽 ${bursts}번`}
-        </p>
+        <h1>새해 덕담</h1>
+        {bursts === 0 ? null : (
+          <p className="fireworks-count" aria-live="polite">
+            폭죽 {bursts}번
+          </p>
+        )}
       </div>
       {wishes.map((wish) => (
         <p

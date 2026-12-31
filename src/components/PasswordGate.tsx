@@ -112,7 +112,7 @@ export default function PasswordGate() {
         </Link>
         {" · "}
         <Link href="/newyear" className="text-sm text-[var(--muted)]">
-          새해 폭죽
+          새해 덕담
         </Link>
       </p>
     </main>
