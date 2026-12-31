@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createWishDeck } from "@/lib/newyear-wishes";
 
 type Particle = {
   x: number;
@@ -19,6 +20,13 @@ type Rocket = {
   color: string;
 };
 
+type WishPop = {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+};
+
 const COLORS = ["#ffd166", "#ff6b6b", "#7bdff2", "#f7f1e3", "#c77dff", "#80ed99"];
 
 function pickColor(): string {
@@ -28,6 +36,7 @@ function pickColor(): string {
 export default function FireworksShow({ name }: { name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [bursts, setBursts] = useState(0);
+  const [wishes, setWishes] = useState<WishPop[]>([]);
 
   useEffect(() => {
     const surface = canvasRef.current;
@@ -39,6 +48,9 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
+    const nextWish = createWishDeck();
+    const wishTimers: number[] = [];
+    let wishId = 0;
     let frame = 0;
     let width = 0;
     let height = 0;
@@ -69,6 +81,16 @@ export default function FireworksShow({ name }: { name: string }) {
         });
       }
       setBursts((count) => count + 1);
+      wishId += 1;
+      const id = wishId;
+      const text = nextWish();
+      const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
+      setWishes((current) => [...current.slice(-3), { id, text, x: left, y }]);
+      wishTimers.push(
+        window.setTimeout(() => {
+          setWishes((current) => current.filter((wish) => wish.id !== id));
+        }, 2800),
+      );
     }
 
     function launch(clientX: number, clientY: number) {
@@ -143,6 +165,7 @@ export default function FireworksShow({ name }: { name: string }) {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
+      for (const timer of wishTimers) window.clearTimeout(timer);
     };
   }, []);
 
@@ -158,6 +181,16 @@ export default function FireworksShow({ name }: { name: string }) {
           {bursts === 0 ? "아직 터진 폭죽이 없어요." : `폭죽 ${bursts}번`}
         </p>
       </div>
+      {wishes.map((wish) => (
+        <p
+          key={wish.id}
+          className="firework-wish"
+          data-below={wish.y < 140}
+          style={{ left: wish.x, top: wish.y }}
+        >
+          {wish.text}
+        </p>
+      ))}
     </main>
   );
 }

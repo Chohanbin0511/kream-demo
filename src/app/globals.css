@@ -329,3 +329,41 @@ button {
 .fireworks-count {
   font-variant-numeric: tabular-nums;
 }
+
+.firework-wish {
+  position: fixed;
+  z-index: 2;
+  max-width: min(280px, calc(100vw - 28px));
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(8, 12, 24, 0.9);
+  color: #fff6df;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, calc(-100% - 28px));
+  animation: wish-rise 2.8s ease-out forwards;
+}
+
+.firework-wish[data-below="true"] {
+  transform: translate(-50%, 28px);
+}
+
+@keyframes wish-rise {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
