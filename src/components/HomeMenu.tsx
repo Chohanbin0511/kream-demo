@@ -20,7 +20,7 @@ export function HomeMenu({ ownerId }: { ownerId: string }) {
     <main className="page">
       <header className="mb-8">
         <div className="mb-2 flex items-start justify-between gap-3">
-          <p className="kicker m-0">우리 가족</p>
+          <p className="kicker m-0">오늘 한 장</p>
           <button type="button" className="plain-btn" onClick={() => void logout()}>
             로그아웃
           </button>
