@@ -55,7 +55,7 @@ type WishPop = {
   y: number;
 };
 
-const COLORS = ["#ffd166", "#ff6b6b", "#7bdff2", "#f7f1e3", "#c77dff", "#80ed99"];
+const COLORS = ["#ffbf1f", "#ff3b30", "#00c2ff", "#ff7a00", "#c44dff", "#3DDC64"];
 
 function subscribeToCustomWishes() {
   return () => {};
@@ -163,9 +163,10 @@ export default function FireworksShow({
     let shownLight: SeaLight = "night";
 
     function resize() {
+      const view = window.visualViewport;
       const ratio = window.devicePixelRatio || 1;
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = Math.round(view?.width ?? window.innerWidth);
+      height = Math.round(view?.height ?? window.innerHeight);
       canvas.width = Math.floor(width * ratio);
       canvas.height = Math.floor(height * ratio);
       canvas.style.width = `${width}px`;
@@ -174,9 +175,9 @@ export default function FireworksShow({
     }
 
     function explode(x: number, y: number, color: string) {
-      for (let index = 0; index < 56; index += 1) {
-        const angle = (Math.PI * 2 * index) / 56 + Math.random() * 0.2;
-        const speed = 1.6 + Math.random() * 3.4;
+      for (let index = 0; index < 64; index += 1) {
+        const angle = (Math.PI * 2 * index) / 64 + Math.random() * 0.2;
+        const speed = 1.8 + Math.random() * 3.8;
         particles.push({
           x,
           y,
@@ -184,7 +185,7 @@ export default function FireworksShow({
           vy: Math.sin(angle) * speed,
           life: 1,
           color: Math.random() > 0.35 ? color : pickColor(),
-          size: 1.4 + Math.random() * 1.8,
+          size: 3.4 + Math.random() * 2.8,
         });
       }
       setBursts((count) => count + 1);
@@ -233,10 +234,21 @@ export default function FireworksShow({
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
         rocket.y -= 9;
+        context.save();
+        context.strokeStyle = rocket.color;
+        context.lineWidth = 2.4;
+        context.lineCap = "round";
+        context.shadowColor = rocket.color;
+        context.shadowBlur = 12;
         context.beginPath();
-        context.fillStyle = rocket.color;
-        context.arc(rocket.x, rocket.y, 2.4, 0, Math.PI * 2);
+        context.moveTo(rocket.x, rocket.y + 18);
+        context.lineTo(rocket.x, rocket.y);
+        context.stroke();
+        context.fillStyle = "#fff8e8";
+        context.beginPath();
+        context.arc(rocket.x, rocket.y, 3.1, 0, Math.PI * 2);
         context.fill();
+        context.restore();
         if (rocket.y <= rocket.targetY) {
           explode(rocket.x, rocket.y, rocket.color);
           rockets.splice(index, 1);
@@ -253,12 +265,29 @@ export default function FireworksShow({
           particles.splice(index, 1);
           continue;
         }
-        context.globalAlpha = Math.max(particle.life, 0);
-        context.beginPath();
+        const fade = Math.max(particle.life, 0);
+        context.save();
+        context.globalAlpha = fade * 0.7;
         context.fillStyle = particle.color;
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.size + 5.5, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = fade;
+        context.shadowColor = particle.color;
+        context.shadowBlur = 18;
+        context.fillStyle = particle.color;
+        context.beginPath();
         context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha = 1;
+        context.shadowBlur = 0;
+        context.lineWidth = 1.4;
+        context.strokeStyle = "rgba(12, 18, 28, 0.55)";
+        context.stroke();
+        context.fillStyle = "rgba(255, 255, 255, 0.92)";
+        context.beginPath();
+        context.arc(particle.x - particle.size * 0.22, particle.y - particle.size * 0.22, Math.max(0.8, particle.size * 0.22), 0, Math.PI * 2);
+        context.fill();
+        context.restore();
       }
 
       frame = window.requestAnimationFrame(draw);
@@ -273,12 +302,14 @@ export default function FireworksShow({
 
     resize();
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
     window.addEventListener("pointerdown", onPointerDown);
     frame = window.requestAnimationFrame(draw);
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
       for (const timer of wishTimers) window.clearTimeout(timer);
     };
@@ -357,6 +388,7 @@ export default function FireworksShow({
           <source src="/east-sea-day.mp4" type="video/mp4" />
         </video>
       ) : null}
+      {light === "day" || light === "glow" ? <div className="fireworks-shade" aria-hidden="true" /> : null}
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
         {visibleName === "" ? null : <p className="fireworks-name">{visibleName}</p>}
