@@ -263,6 +263,20 @@ export default function FireworksShow({ name }: { name: string }) {
 
   return (
     <main className="fireworks-page" data-light={light}>
+      {light === "day" ? (
+        <video
+          className="fireworks-sea"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/east-sea-day.jpg"
+          aria-hidden="true"
+        >
+          <source src="/east-sea-day.mp4" type="video/mp4" />
+        </video>
+      ) : null}
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
