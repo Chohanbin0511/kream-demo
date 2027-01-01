@@ -394,8 +394,13 @@ button {
 
 .wish-editor label {
   display: block;
+  margin-top: 12px;
   font-size: 16px;
   font-weight: 600;
+}
+
+.wish-editor label:first-of-type {
+  margin-top: 0;
 }
 
 .wish-editor p {
@@ -405,6 +410,7 @@ button {
   line-height: 1.5;
 }
 
+.wish-editor input,
 .wish-editor textarea {
   display: block;
   width: 100%;
@@ -445,11 +451,11 @@ button {
   color: #f7f1e3;
 }
 
+.wish-share-btn,
 .wish-edit-btn {
   position: fixed;
   z-index: 3;
   top: 12px;
-  right: 12px;
   border: 0;
   padding: 6px 8px;
   background: transparent;
@@ -461,17 +467,50 @@ button {
   text-shadow: 0 1px 8px rgba(8, 12, 24, 0.45);
 }
 
+.wish-edit-btn {
+  right: 12px;
+}
+
+.wish-share-btn {
+  left: 12px;
+}
+
+.wish-share-note {
+  position: fixed;
+  z-index: 3;
+  top: 40px;
+  left: 12px;
+  margin: 0;
+  color: rgba(247, 241, 227, 0.78);
+  font-size: 12px;
+}
+
+.fireworks-page[data-light="day"] .wish-share-btn,
+.fireworks-page[data-light="glow"] .wish-share-btn,
+.fireworks-page[data-light="day"] .wish-share-note,
+.fireworks-page[data-light="glow"] .wish-share-note {
+  color: rgba(27, 44, 60, 0.7);
+}
+
+.fireworks-page[data-light="day"] .wish-share-btn,
+.fireworks-page[data-light="glow"] .wish-share-btn,
 .fireworks-page[data-light="day"] .wish-edit-btn,
 .fireworks-page[data-light="glow"] .wish-edit-btn {
   color: rgba(27, 44, 60, 0.55);
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7);
 }
 
+.wish-share-btn:hover,
+.wish-share-btn:focus-visible,
 .wish-edit-btn:hover,
 .wish-edit-btn:focus-visible {
   color: rgba(247, 241, 227, 0.92);
 }
 
+.fireworks-page[data-light="day"] .wish-share-btn:hover,
+.fireworks-page[data-light="day"] .wish-share-btn:focus-visible,
+.fireworks-page[data-light="glow"] .wish-share-btn:hover,
+.fireworks-page[data-light="glow"] .wish-share-btn:focus-visible,
 .fireworks-page[data-light="day"] .wish-edit-btn:hover,
 .fireworks-page[data-light="day"] .wish-edit-btn:focus-visible,
 .fireworks-page[data-light="glow"] .wish-edit-btn:hover,
