@@ -3,8 +3,9 @@ import test from "node:test";
 import {
   FIREWORK_CHOICES,
   parseFireworkChoice,
-  planBurst,
   resolveFireworkKind,
+  shellColorsForKind,
+  shellTypeForKind,
 } from "./firework-kinds.ts";
 
 test("unknown firework choice falls back to random", () => {
@@ -18,30 +19,18 @@ test("random choice resolves to a real firework kind", () => {
   assert.equal(FIREWORK_CHOICES.includes("double"), true);
 });
 
-test("every firework kind bursts as elongated streaks", () => {
-  for (const kind of ["chrysanthemum", "willow", "ring", "palm", "double"] as const) {
-    const plan = planBurst(kind, 120, 80, "#ffbf1f", () => 0.4);
-    assert.ok(plan.particles.length > 0);
-    assert.equal(
-      plan.particles.every((particle) => particle.streak >= 3 && particle.size > 0),
-      true,
-    );
-  }
+test("each Korean firework kind maps to a festival shell", () => {
+  assert.equal(shellTypeForKind("chrysanthemum"), "imperial_chrysanthemum");
+  assert.equal(shellTypeForKind("willow"), "weeping_willow");
+  assert.equal(shellTypeForKind("ring"), "diamond_ring");
+  assert.equal(shellTypeForKind("palm"), "royal_palm");
+  assert.equal(shellTypeForKind("double"), "imperial_chrysanthemum");
 });
 
-test("firework kinds keep distinct burst shapes", () => {
-  const random = () => 0.3;
-  const chrysanthemum = planBurst("chrysanthemum", 0, 0, "#fff", random);
-  const palm = planBurst("palm", 0, 0, "#fff", random);
-  const ring = planBurst("ring", 0, 0, "#fff", random);
-  const willow = planBurst("willow", 0, 0, "#fff", random);
-  const doubled = planBurst("double", 0, 0, "#fff", random);
-  assert.ok(palm.particles.length < chrysanthemum.particles.length);
-  assert.ok(willow.particles[0]!.streak > chrysanthemum.particles[0]!.streak);
-  const ringSpeeds = ring.particles.map((particle) => Math.hypot(particle.vx, particle.vy));
-  const outer = ringSpeeds.filter((speed) => speed > 3);
-  assert.ok(outer.length > 10);
-  assert.ok(Math.max(...outer) - Math.min(...outer) < 0.01);
-  assert.equal(doubled.followUps.length, 4);
-  assert.ok(chrysanthemum.particles.length <= 56);
+test("willow and palm stay gold while other shells pick a festival color", () => {
+  assert.deepEqual(shellColorsForKind("willow", () => 0.9), ["#FFD36A", "#FFC233", "#FFF4CC"]);
+  assert.deepEqual(shellColorsForKind("palm", () => 0.1), ["#FFD36A", "#FFC233", "#FFF4CC"]);
+  assert.deepEqual(shellColorsForKind("chrysanthemum", () => 0), ["#FF4B2B", "#FFD2C4"]);
+  assert.deepEqual(shellColorsForKind("ring", () => 0.99), ["#F4F7FF", "#FFFFFF"]);
+  assert.equal(shellColorsForKind("double", () => 0.4).length, 2);
 });

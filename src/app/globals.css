@@ -346,9 +346,9 @@ body:has(.fireworks-page) {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(8, 18, 32, 0.08) 0%,
-    rgba(8, 18, 32, 0.16) 46%,
-    rgba(6, 14, 26, 0.38) 100%
+    rgba(8, 18, 32, 0.28) 0%,
+    rgba(8, 18, 32, 0.2) 48%,
+    rgba(6, 14, 26, 0.3) 100%
   );
 }
 
@@ -358,6 +358,7 @@ body:has(.fireworks-page) {
   z-index: 1;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -368,7 +369,7 @@ body:has(.fireworks-page) {
 
 .fireworks-copy {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 0 0 auto;
   width: min(560px, calc(100% - 32px));
   margin: 0 auto;

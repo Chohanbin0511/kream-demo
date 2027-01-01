@@ -12,6 +12,7 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@hyunbinseo/holidays-kr": "^5.2027.3",
+    "grand-fireworks-js": "^1.11.1",
     "korean-lunar-calendar": "^0.4.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
