@@ -412,8 +412,7 @@ button {
   margin-top: 12px;
 }
 
-.wish-editor-actions button,
-.wish-edit-btn {
+.wish-editor-actions button {
   border: 0;
   border-radius: 999px;
   padding: 10px 14px;
@@ -431,8 +430,35 @@ button {
 .wish-edit-btn {
   position: fixed;
   z-index: 3;
-  right: 16px;
-  bottom: 16px;
+  top: 12px;
+  right: 12px;
+  border: 0;
+  padding: 6px 8px;
+  background: transparent;
+  color: rgba(247, 241, 227, 0.62);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 8px rgba(8, 12, 24, 0.45);
+}
+
+.fireworks-page[data-light="day"] .wish-edit-btn,
+.fireworks-page[data-light="glow"] .wish-edit-btn {
+  color: rgba(27, 44, 60, 0.55);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7);
+}
+
+.wish-edit-btn:hover,
+.wish-edit-btn:focus-visible {
+  color: rgba(247, 241, 227, 0.92);
+}
+
+.fireworks-page[data-light="day"] .wish-edit-btn:hover,
+.fireworks-page[data-light="day"] .wish-edit-btn:focus-visible,
+.fireworks-page[data-light="glow"] .wish-edit-btn:hover,
+.fireworks-page[data-light="glow"] .wish-edit-btn:focus-visible {
+  color: rgba(27, 44, 60, 0.88);
 }
 
 .firework-wish {
