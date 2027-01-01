@@ -274,7 +274,7 @@ button {
 html:has(.fireworks-page),
 body:has(.fireworks-page) {
   height: 100%;
-  height: 100dvh;
+  height: var(--show-height, 100dvh);
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -283,9 +283,10 @@ body:has(.fireworks-page) {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
+  width: var(--show-width, 100%);
+  height: var(--show-height, 100dvh);
+  min-height: var(--show-height, 100dvh);
+  max-height: var(--show-height, 100dvh);
   overflow: hidden;
   background-color: #0b1c2c;
   background-position: center 42%;
@@ -498,10 +499,11 @@ body:has(.fireworks-page) {
 }
 
 .wish-share-btn,
-.wish-edit-btn {
+.wish-edit-btn,
+.wish-fullscreen-btn {
   position: fixed;
   z-index: 3;
-  top: 12px;
+  top: max(12px, env(safe-area-inset-top));
   border: 0;
   padding: 6px 8px;
   background: transparent;
@@ -514,11 +516,16 @@ body:has(.fireworks-page) {
 }
 
 .wish-edit-btn {
-  right: 12px;
+  right: max(12px, env(safe-area-inset-right));
 }
 
 .wish-share-btn {
-  left: 12px;
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.wish-fullscreen-btn {
+  top: max(46px, calc(env(safe-area-inset-top) + 34px));
+  left: max(12px, env(safe-area-inset-left));
 }
 
 .wish-share-note {
@@ -541,7 +548,9 @@ body:has(.fireworks-page) {
 .fireworks-page[data-light="day"] .wish-share-btn,
 .fireworks-page[data-light="glow"] .wish-share-btn,
 .fireworks-page[data-light="day"] .wish-edit-btn,
-.fireworks-page[data-light="glow"] .wish-edit-btn {
+.fireworks-page[data-light="glow"] .wish-edit-btn,
+.fireworks-page[data-light="day"] .wish-fullscreen-btn,
+.fireworks-page[data-light="glow"] .wish-fullscreen-btn {
   color: rgba(27, 44, 60, 0.55);
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7);
 }
@@ -549,7 +558,9 @@ body:has(.fireworks-page) {
 .wish-share-btn:hover,
 .wish-share-btn:focus-visible,
 .wish-edit-btn:hover,
-.wish-edit-btn:focus-visible {
+.wish-edit-btn:focus-visible,
+.wish-fullscreen-btn:hover,
+.wish-fullscreen-btn:focus-visible {
   color: rgba(247, 241, 227, 0.92);
 }
 
@@ -560,7 +571,11 @@ body:has(.fireworks-page) {
 .fireworks-page[data-light="day"] .wish-edit-btn:hover,
 .fireworks-page[data-light="day"] .wish-edit-btn:focus-visible,
 .fireworks-page[data-light="glow"] .wish-edit-btn:hover,
-.fireworks-page[data-light="glow"] .wish-edit-btn:focus-visible {
+.fireworks-page[data-light="glow"] .wish-edit-btn:focus-visible,
+.fireworks-page[data-light="day"] .wish-fullscreen-btn:hover,
+.fireworks-page[data-light="day"] .wish-fullscreen-btn:focus-visible,
+.fireworks-page[data-light="glow"] .wish-fullscreen-btn:hover,
+.fireworks-page[data-light="glow"] .wish-fullscreen-btn:focus-visible {
   color: rgba(27, 44, 60, 0.88);
 }
 
@@ -568,7 +583,7 @@ body:has(.fireworks-page) {
   position: fixed;
   z-index: 3;
   left: 50%;
-  bottom: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -636,6 +651,58 @@ body:has(.fireworks-page) {
 
   .wish-editor-actions button {
     width: 100%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .fireworks-copy {
+    width: min(640px, calc(100% - 48px));
+    padding: 8px 0 2px;
+  }
+
+  .fireworks-name,
+  .fireworks-copy h1 {
+    font-size: clamp(18px, 6.4dvh, 28px);
+  }
+
+  .fireworks-copy p {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  .wish-editor {
+    width: min(640px, calc(100% - 32px));
+    max-height: calc(var(--show-height, 100dvh) - 64px);
+    margin-bottom: 8px;
+    padding: 10px 12px;
+  }
+
+  .wish-editor label {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .wish-editor input,
+  .wish-editor textarea {
+    margin-top: 4px;
+    padding: 6px 10px;
+  }
+
+  .wish-editor textarea {
+    min-height: 40px;
+  }
+
+  .wish-editor-actions {
+    margin-top: 8px;
+  }
+
+  .firework-kinds {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    width: min(560px, calc(100% - 24px));
+  }
+
+  .firework-wish {
+    max-width: min(420px, calc(100vw - 32px));
   }
 }
 

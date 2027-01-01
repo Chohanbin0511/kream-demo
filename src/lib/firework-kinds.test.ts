@@ -60,3 +60,17 @@ test("willow and palm burst high enough for the curtain to hang in the sky", () 
   assert.equal(palm.y, 120);
   assert.equal(chrysanthemum.y, 220);
 });
+
+test("landscape bursts stay in the short sky", () => {
+  const willow = burstPoint("willow", 420, 20, 844, 390);
+  const palm = burstPoint("palm", 420, 20, 844, 390);
+  const chrysanthemum = burstPoint("chrysanthemum", 420, 300, 844, 390);
+  assert.equal(willow.y >= 70, true);
+  assert.equal(willow.y <= 110, true);
+  assert.equal(palm.y >= 62, true);
+  assert.equal(palm.y <= 86, true);
+  assert.equal(chrysanthemum.y <= 110, true);
+  assert.equal(shellRadius("chrysanthemum", 844, 390) <= 90, true);
+  assert.equal(shellRadius("chrysanthemum", 1280, 800) >= 180, true);
+  assert.equal(shellBurst("palm", 844, 390, false).lifeScale < shellBurst("palm", 1280, 800, false).lifeScale, true);
+});

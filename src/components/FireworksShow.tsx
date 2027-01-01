@@ -54,6 +54,55 @@ type WishPop = {
 
 const MAX_ROCKETS = 8;
 
+type FsElement = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+type FsDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+function fullscreenElement() {
+  const doc = document as FsDocument;
+  return document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+
+function isLandscapeShow() {
+  return (
+    window.matchMedia("(orientation: landscape) and (pointer: coarse)").matches ||
+    window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches
+  );
+}
+
+function syncShowViewport() {
+  const view = window.visualViewport;
+  const width = Math.round(view?.width ?? window.innerWidth);
+  const height = Math.round(view?.height ?? window.innerHeight);
+  document.documentElement.style.setProperty("--show-width", `${width}px`);
+  document.documentElement.style.setProperty("--show-height", `${height}px`);
+}
+
+async function requestPageFullscreen() {
+  const root = document.documentElement as FsElement;
+  if (fullscreenElement()) return;
+  if (root.requestFullscreen) {
+    await root.requestFullscreen();
+    return;
+  }
+  await root.webkitRequestFullscreen?.();
+}
+
+async function exitPageFullscreen() {
+  const doc = document as FsDocument;
+  if (!fullscreenElement()) return;
+  if (document.exitFullscreen) {
+    await document.exitFullscreen();
+    return;
+  }
+  await doc.webkitExitFullscreen?.();
+}
+
 function subscribeToCustomWishes() {
   return () => {};
 }
@@ -132,6 +181,9 @@ export default function FireworksShow({
   const [headingChosen, setHeadingChosen] = useState(false);
   const [shareNote, setShareNote] = useState("");
   const [kindOverride, setKindOverride] = useState<FireworkChoice | null>(null);
+  const [landscape, setLandscape] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const landscapeFullscreenRef = useRef(false);
   const savedWishText = useSyncExternalStore(subscribeToCustomWishes, readSavedWishText, readServerWishText);
   const savedKindText = useSyncExternalStore(subscribeToFireworkKind, readSavedFireworkKind, readServerFireworkKind);
   const kindChoice = kindOverride ?? parseFireworkChoice(savedKindText);
@@ -153,6 +205,30 @@ export default function FireworksShow({
   useEffect(() => {
     kindRef.current = kindChoice;
   }, [kindChoice]);
+
+  useEffect(() => {
+    const syncMode = () => {
+      const nextLandscape = isLandscapeShow();
+      setLandscape(nextLandscape);
+      setFullscreen(Boolean(fullscreenElement()));
+      syncShowViewport();
+      if (!nextLandscape && landscapeFullscreenRef.current) {
+        landscapeFullscreenRef.current = false;
+        void exitPageFullscreen().catch(() => {});
+      }
+    };
+    syncMode();
+    window.addEventListener("resize", syncMode);
+    window.addEventListener("orientationchange", syncMode);
+    document.addEventListener("fullscreenchange", syncMode);
+    document.addEventListener("webkitfullscreenchange", syncMode);
+    return () => {
+      window.removeEventListener("resize", syncMode);
+      window.removeEventListener("orientationchange", syncMode);
+      document.removeEventListener("fullscreenchange", syncMode);
+      document.removeEventListener("webkitfullscreenchange", syncMode);
+    };
+  }, []);
 
   useEffect(() => {
     const next = customWishKey === "" ? NEW_YEAR_WISHES : customWishKey.split("\n");
@@ -181,6 +257,7 @@ export default function FireworksShow({
     let shownLight: SeaLight = "night";
 
     function resize() {
+      syncShowViewport();
       const view = window.visualViewport;
       const ratio = window.devicePixelRatio || 1;
       width = Math.round(view?.width ?? window.innerWidth);
@@ -199,7 +276,11 @@ export default function FireworksShow({
       const id = wishId;
       const text = nextWish();
       const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
-      setWishes([{ id, text, x: left, y: Math.min(Math.max(y + 168, height * 0.64), height - 156), below: true }]);
+      const short = height < 560;
+      const wishY = short
+        ? Math.min(Math.max(y + 52, height * 0.48), height - 64)
+        : Math.min(Math.max(y + 168, height * 0.64), height - 156);
+      setWishes([{ id, text, x: left, y: wishY, below: true }]);
       wishTimers.push(
         window.setTimeout(() => {
           setWishes((current) => current.filter((wish) => wish.id !== id));
@@ -288,13 +369,39 @@ export default function FireworksShow({
     function onPointerDown(event: globalThis.PointerEvent) {
       if (editingRef.current) return;
       const target = event.target;
-      if (target instanceof Element && target.closest(".wish-editor, .wish-edit-btn, .wish-share-btn, .firework-kinds")) return;
+      if (
+        target instanceof Element &&
+        target.closest(".wish-editor, .wish-edit-btn, .wish-share-btn, .wish-fullscreen-btn, .firework-kinds")
+      ) {
+        return;
+      }
+      if (isLandscapeShow() && !fullscreenElement()) {
+        landscapeFullscreenRef.current = true;
+        void requestPageFullscreen().catch(() => {
+          landscapeFullscreenRef.current = false;
+        });
+      }
       launch(event.clientX, event.clientY);
     }
 
+    function onShowModeChange() {
+      const nextLandscape = isLandscapeShow();
+      setLandscape(nextLandscape);
+      setFullscreen(Boolean(fullscreenElement()));
+      resize();
+      if (!nextLandscape && landscapeFullscreenRef.current) {
+        landscapeFullscreenRef.current = false;
+        void exitPageFullscreen().catch(() => {});
+      }
+    }
+
     resize();
+    setLandscape(isLandscapeShow());
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", onShowModeChange);
     window.visualViewport?.addEventListener("resize", resize);
+    document.addEventListener("fullscreenchange", onShowModeChange);
+    document.addEventListener("webkitfullscreenchange", onShowModeChange);
     window.addEventListener("pointerdown", onPointerDown);
     frame = window.requestAnimationFrame(draw);
 
@@ -346,8 +453,13 @@ export default function FireworksShow({
       cancelled = true;
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", onShowModeChange);
       window.visualViewport?.removeEventListener("resize", resize);
+      document.removeEventListener("fullscreenchange", onShowModeChange);
+      document.removeEventListener("webkitfullscreenchange", onShowModeChange);
       window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.style.removeProperty("--show-width");
+      document.documentElement.style.removeProperty("--show-height");
       for (const timer of wishTimers) window.clearTimeout(timer);
       for (const timer of followTimers) window.clearTimeout(timer);
       fireworks?.destroy();
@@ -374,6 +486,29 @@ export default function FireworksShow({
     document.title = nextName === "" ? nextTitle : `${nextName} ${nextTitle}`;
   }
 
+  function enterLandscapeFullscreen() {
+    if (!isLandscapeShow()) return;
+    landscapeFullscreenRef.current = true;
+    void requestPageFullscreen().catch(() => {
+      landscapeFullscreenRef.current = false;
+    });
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (fullscreenElement()) {
+        landscapeFullscreenRef.current = false;
+        await exitPageFullscreen();
+      } else {
+        landscapeFullscreenRef.current = isLandscapeShow();
+        await requestPageFullscreen();
+      }
+    } catch {
+      landscapeFullscreenRef.current = false;
+    }
+    setFullscreen(Boolean(fullscreenElement()));
+  }
+
   function startWithCustom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = parseCustomWishes(draft);
@@ -381,6 +516,7 @@ export default function FireworksShow({
       setFormError("덕담을 한 줄 이상 적어 주세요.");
       return;
     }
+    enterLandscapeFullscreen();
     applyHeading();
     window.localStorage.setItem(CUSTOM_WISH_STORAGE_KEY, parsed.join("\n"));
     setChosenWishes(parsed);
@@ -391,6 +527,7 @@ export default function FireworksShow({
   }
 
   function startWithDefaults() {
+    enterLandscapeFullscreen();
     applyHeading();
     window.localStorage.removeItem(CUSTOM_WISH_STORAGE_KEY);
     setChosenWishes([]);
@@ -417,7 +554,7 @@ export default function FireworksShow({
   }
 
   return (
-    <main className="fireworks-page" data-light={light}>
+    <main className="fireworks-page" data-light={light} data-landscape={landscape ? "true" : "false"}>
       {light === "day" ? (
         <video
           className="fireworks-sea"
@@ -496,6 +633,16 @@ export default function FireworksShow({
           >
             덕담 바꾸기
           </button>
+          {landscape ? (
+            <button
+              type="button"
+              className="wish-fullscreen-btn"
+              onPointerDown={stopCanvas}
+              onClick={() => void toggleFullscreen()}
+            >
+              {fullscreen ? "전체 화면 끄기" : "전체 화면"}
+            </button>
+          ) : null}
           {shareNote === "" ? null : <p className="wish-share-note">{shareNote}</p>}
           <div className="firework-kinds" role="radiogroup" aria-label="폭죽 종류" onPointerDown={stopCanvas}>
             {FIREWORK_CHOICES.map((choice) => (
