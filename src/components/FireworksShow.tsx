@@ -1,17 +1,35 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import {
-  createSeaStars,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type PointerEvent,
+} from "react";
+import {
   createShootingStar,
-  drawEastSea,
+  drawShootingStars,
   shouldSpawnShootingStar,
   skyAtAltitude,
   solarPosition,
   type SeaLight,
   type ShootingStar,
 } from "@/lib/east-sea-sky";
-import { createWishDeck } from "@/lib/newyear-wishes";
+import {
+  DEFAULT_NEWYEAR_TITLE,
+  NEWYEAR_HEADING_STORAGE_KEY,
+  cleanHeadingPart,
+  greetingTitle,
+  parseStoredHeading,
+} from "@/lib/newyear-heading";
+import {
+  CUSTOM_WISH_STORAGE_KEY,
+  NEW_YEAR_WISHES,
+  createWishDeck,
+  parseCustomWishes,
+} from "@/lib/newyear-wishes";
 
 type Particle = {
   x: number;
@@ -39,15 +57,90 @@ type WishPop = {
 
 const COLORS = ["#ffd166", "#ff6b6b", "#7bdff2", "#f7f1e3", "#c77dff", "#80ed99"];
 
+function subscribeToCustomWishes() {
+  return () => {};
+}
+
+function readSavedWishText() {
+  return window.localStorage.getItem(CUSTOM_WISH_STORAGE_KEY) ?? "";
+}
+
+function readServerWishText() {
+  return "";
+}
+
 function pickColor(): string {
   return COLORS[Math.floor(Math.random() * COLORS.length)] ?? "#ffd166";
 }
 
-export default function FireworksShow({ name }: { name: string }) {
+function subscribeToHeading() {
+  return () => {};
+}
+
+function readSavedHeading() {
+  return window.localStorage.getItem(NEWYEAR_HEADING_STORAGE_KEY) ?? "";
+}
+
+function readServerHeading() {
+  return "";
+}
+
+function writeGreetingUrl(name: string, title: string) {
+  const url = new URL(window.location.href);
+  if (name === "") url.searchParams.delete("n");
+  else url.searchParams.set("n", name);
+  if (title === DEFAULT_NEWYEAR_TITLE) url.searchParams.delete("t");
+  else url.searchParams.set("t", title);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+}
+
+export default function FireworksShow({
+  name,
+  title,
+  nameFromLink,
+  titleFromLink,
+}: {
+  name: string;
+  title: string;
+  nameFromLink: boolean;
+  titleFromLink: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const deckRef = useRef(createWishDeck(NEW_YEAR_WISHES));
+  const editingRef = useRef(true);
   const [bursts, setBursts] = useState(0);
   const [wishes, setWishes] = useState<WishPop[]>([]);
   const [light, setLight] = useState<SeaLight>("night");
+  const [editing, setEditing] = useState(true);
+  const [draftOverride, setDraftOverride] = useState<string | null>(null);
+  const [chosenWishes, setChosenWishes] = useState<string[] | null>(null);
+  const [formError, setFormError] = useState("");
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [titleDraft, setTitleDraft] = useState<string | null>(null);
+  const [shownName, setShownName] = useState(name);
+  const [shownTitle, setShownTitle] = useState(title);
+  const [headingChosen, setHeadingChosen] = useState(false);
+  const [shareNote, setShareNote] = useState("");
+  const savedWishText = useSyncExternalStore(subscribeToCustomWishes, readSavedWishText, readServerWishText);
+  const savedHeadingText = useSyncExternalStore(subscribeToHeading, readSavedHeading, readServerHeading);
+  const savedHeading = parseStoredHeading(savedHeadingText);
+  const savedWishes = parseCustomWishes(savedWishText);
+  const draft = draftOverride ?? savedWishText;
+  const customWishes = chosenWishes ?? savedWishes;
+  const customWishKey = customWishes.join("\n");
+  const nameValue = nameDraft ?? (nameFromLink ? name : (savedHeading?.name ?? name));
+  const titleValue = titleDraft ?? (titleFromLink ? title : (savedHeading?.title ?? title));
+  const visibleName = headingChosen || nameFromLink ? shownName : (savedHeading?.name ?? shownName);
+  const visibleTitle = headingChosen || titleFromLink ? shownTitle : (savedHeading?.title ?? shownTitle);
+
+  useEffect(() => {
+    editingRef.current = editing;
+  }, [editing]);
+
+  useEffect(() => {
+    const next = customWishKey === "" ? NEW_YEAR_WISHES : customWishKey.split("\n");
+    deckRef.current = createWishDeck(next);
+  }, [customWishKey]);
 
   useEffect(() => {
     const surface = canvasRef.current;
@@ -59,9 +152,8 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
-    const stars = createSeaStars(110);
     const shootingStars: ShootingStar[] = [];
-    const nextWish = createWishDeck();
+    const nextWish = () => deckRef.current();
     const wishTimers: number[] = [];
     let wishId = 0;
     let frame = 0;
@@ -135,7 +227,8 @@ export default function FireworksShow({ name }: { name: string }) {
         star.life -= 0.012;
         if (star.life <= 0 || star.x < -80 || star.x > width + 80) shootingStars.splice(index, 1);
       }
-      drawEastSea(context, width, height, performance.now(), now, stars, shootingStars);
+      context.clearRect(0, 0, width, height);
+      drawShootingStars(context, shootingStars, width, height * 0.62);
 
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
@@ -171,7 +264,10 @@ export default function FireworksShow({ name }: { name: string }) {
       frame = window.requestAnimationFrame(draw);
     }
 
-    function onPointerDown(event: PointerEvent) {
+    function onPointerDown(event: globalThis.PointerEvent) {
+      if (editingRef.current) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest(".wish-editor, .wish-edit-btn, .wish-share-btn")) return;
       launch(event.clientX, event.clientY);
     }
 
@@ -188,18 +284,145 @@ export default function FireworksShow({ name }: { name: string }) {
     };
   }, []);
 
+  function stopCanvas(event: PointerEvent<HTMLElement>) {
+    event.stopPropagation();
+  }
+
+  function applyHeading() {
+    const nextName = cleanHeadingPart(nameValue);
+    const nextTitle = greetingTitle(titleValue);
+    setShownName(nextName);
+    setShownTitle(nextTitle);
+    setHeadingChosen(true);
+    setNameDraft(nextName);
+    setTitleDraft(nextTitle);
+    window.localStorage.setItem(
+      NEWYEAR_HEADING_STORAGE_KEY,
+      JSON.stringify({ name: nextName, title: nextTitle }),
+    );
+    writeGreetingUrl(nextName, nextTitle);
+    document.title = nextName === "" ? nextTitle : `${nextName} ${nextTitle}`;
+  }
+
+  function startWithCustom(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = parseCustomWishes(draft);
+    if (parsed.length === 0) {
+      setFormError("덕담을 한 줄 이상 적어 주세요.");
+      return;
+    }
+    applyHeading();
+    window.localStorage.setItem(CUSTOM_WISH_STORAGE_KEY, parsed.join("\n"));
+    setChosenWishes(parsed);
+    setDraftOverride(parsed.join("\n"));
+    setFormError("");
+    setWishes([]);
+    setEditing(false);
+  }
+
+  function startWithDefaults() {
+    applyHeading();
+    window.localStorage.removeItem(CUSTOM_WISH_STORAGE_KEY);
+    setChosenWishes([]);
+    setFormError("");
+    setWishes([]);
+    setEditing(false);
+  }
+
+  async function copyShareLink() {
+    applyHeading();
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareNote("링크를 복사했어요.");
+    } catch {
+      setShareNote(url);
+    }
+    window.setTimeout(() => setShareNote(""), 2200);
+  }
+
   return (
     <main className="fireworks-page" data-light={light}>
+      {light === "day" ? (
+        <video
+          className="fireworks-sea"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/east-sea-day.jpg"
+          aria-hidden="true"
+        >
+          <source src="/east-sea-day.mp4" type="video/mp4" />
+        </video>
+      ) : null}
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
-        {name === "" ? null : <p className="fireworks-name">{name}</p>}
-        <h1>새해 덕담</h1>
-        {bursts === 0 ? null : (
+        {visibleName === "" ? null : <p className="fireworks-name">{visibleName}</p>}
+        <h1>{visibleTitle}</h1>
+        {bursts === 0 || editing ? null : (
           <p className="fireworks-count" aria-live="polite">
             폭죽 {bursts}번
           </p>
         )}
       </div>
+      {editing ? (
+        <form className="wish-editor" onSubmit={startWithCustom} onPointerDown={stopCanvas}>
+          <label htmlFor="greeting-name">받는 사람</label>
+          <input
+            id="greeting-name"
+            value={nameValue}
+            onChange={(event) => setNameDraft(event.target.value)}
+            maxLength={24}
+            placeholder="이름"
+          />
+          <label htmlFor="greeting-title">화면 제목</label>
+          <input
+            id="greeting-title"
+            value={titleValue}
+            onChange={(event) => setTitleDraft(event.target.value)}
+            maxLength={24}
+            placeholder={DEFAULT_NEWYEAR_TITLE}
+          />
+          <label htmlFor="custom-wishes">폭죽에 나올 덕담을 적어 주세요</label>
+          <p>한 줄에 하나씩 적으면, 누를 때마다 그 문구가 나와요.</p>
+          <textarea
+            id="custom-wishes"
+            value={draft}
+            onChange={(event) => setDraftOverride(event.target.value)}
+            rows={6}
+            placeholder={"올해는 웃을 일이 많길\n올해는 몸이 가볍길"}
+          />
+          {formError === "" ? null : <p className="wish-editor-error">{formError}</p>}
+          <div className="wish-editor-actions">
+            <button type="submit">이 덕담으로 시작</button>
+            <button type="button" onClick={startWithDefaults}>
+              기본 덕담으로 시작
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="wish-share-btn"
+            onPointerDown={stopCanvas}
+            onClick={() => void copyShareLink()}
+          >
+            링크 복사
+          </button>
+          <button
+            type="button"
+            className="wish-edit-btn"
+            onPointerDown={stopCanvas}
+            onClick={() => setEditing(true)}
+          >
+            덕담 바꾸기
+          </button>
+          {shareNote === "" ? null : <p className="wish-share-note">{shareNote}</p>}
+        </>
+      )}
       {wishes.map((wish) => (
         <p
           key={wish.id}
