@@ -52,16 +52,25 @@ export type ShellBurst = {
   density: number;
 };
 
+function shortSky(height: number) {
+  return height < 560;
+}
+
 export function shellRadius(kind: FireworkKind, width: number, height: number): number {
+  const short = shortSky(height);
   switch (kind) {
     case "willow":
     case "palm":
       return 0;
     case "ring":
-      return Math.round(Math.min(200, Math.max(120, Math.min(width * 0.26, height * 0.22))));
+      return Math.round(
+        Math.min(short ? 84 : 200, Math.max(short ? 60 : 120, Math.min(width * 0.26, height * 0.22))),
+      );
     case "chrysanthemum":
     case "double":
-      return Math.round(Math.min(210, Math.max(148, Math.min(width * 0.28, height * 0.26))));
+      return Math.round(
+        Math.min(short ? 90 : 210, Math.max(short ? 64 : 148, Math.min(width * 0.28, height * 0.26))),
+      );
     default: {
       const exhaustive: never = kind;
       return exhaustive;
@@ -76,25 +85,26 @@ export function burstPoint(
   width: number,
   height: number,
 ): { x: number; y: number } {
-  let minY = 96;
-  let skyFloor = 0.56;
+  const short = shortSky(height);
+  let minY = short ? 64 : 96;
+  let skyFloor = short ? 0.4 : 0.56;
   switch (kind) {
     case "willow":
-      minY = Math.max(160, Math.round(height * 0.2));
-      skyFloor = 0.3;
+      minY = short ? Math.max(70, Math.round(height * 0.16)) : Math.max(160, Math.round(height * 0.2));
+      skyFloor = short ? 0.28 : 0.3;
       break;
     case "palm":
-      minY = Math.max(120, Math.round(height * 0.14));
-      skyFloor = 0.15;
+      minY = short ? Math.max(62, Math.round(height * 0.14)) : Math.max(120, Math.round(height * 0.14));
+      skyFloor = short ? 0.22 : 0.15;
       break;
     case "ring":
-      minY = Math.max(120, Math.round(height * 0.16));
-      skyFloor = 0.32;
+      minY = short ? Math.max(68, Math.round(height * 0.16)) : Math.max(120, Math.round(height * 0.16));
+      skyFloor = short ? 0.28 : 0.32;
       break;
     case "chrysanthemum":
     case "double":
-      minY = 120;
-      skyFloor = 0.32;
+      minY = short ? 68 : 120;
+      skyFloor = short ? 0.28 : 0.32;
       break;
     default: {
       const exhaustive: never = kind;
@@ -117,11 +127,16 @@ export function shellBurst(
   const radius = shellRadius(kind, width, height);
   const density = crowded ? 0.55 : 1;
   const fade = crowded ? 0.84 : 1;
+  const short = shortSky(height);
   switch (kind) {
     case "willow":
-      return { lifeScale: 0.58 * fade, gravityScale: 1.15, density: crowded ? 0.55 : 0.92 };
+      return {
+        lifeScale: (short ? 0.36 : 0.58) * fade,
+        gravityScale: 1.15,
+        density: crowded ? 0.55 : 0.92,
+      };
     case "palm":
-      return { lifeScale: 0.28 * fade, gravityScale: 0.18, density };
+      return { lifeScale: (short ? 0.18 : 0.28) * fade, gravityScale: 0.18, density };
     case "chrysanthemum":
       return { radius, reachTime: 640, lifeScale: 0.48 * fade, gravityScale: 0.16, density };
     case "ring":
