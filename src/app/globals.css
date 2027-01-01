@@ -346,9 +346,9 @@ body:has(.fireworks-page) {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(8, 18, 32, 0.28) 0%,
-    rgba(8, 18, 32, 0.2) 48%,
-    rgba(6, 14, 26, 0.3) 100%
+    rgba(8, 18, 32, 0.4) 0%,
+    rgba(8, 18, 32, 0.28) 48%,
+    rgba(6, 14, 26, 0.34) 100%
   );
 }
 

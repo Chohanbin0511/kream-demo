@@ -22,8 +22,10 @@ import {
   FIREWORK_CHOICES,
   FIREWORK_LABELS,
   FIREWORK_STORAGE_KEY,
+  burstPoint,
   parseFireworkChoice,
   resolveFireworkKind,
+  shellBurst,
   shellColorsForKind,
   shellTypeForKind,
   type FireworkChoice,
@@ -50,7 +52,7 @@ type WishPop = {
   below: boolean;
 };
 
-const MAX_ROCKETS = 28;
+const MAX_ROCKETS = 8;
 
 function subscribeToCustomWishes() {
   return () => {};
@@ -210,33 +212,48 @@ export default function FireworksShow({
       const kind = resolveFireworkKind(kindRef.current, Math.random);
       const type = shellTypeForKind(kind);
       const colors = shellColorsForKind(kind, Math.random);
-      const targetX = clientX;
-      const targetY = Math.max(80, clientY);
-      const originX = clientX;
-      const originY = height - 12;
-      const duration = flightDuration(originX, originY, targetX, targetY);
+      const point = burstPoint(kind, clientX, clientY, width, height);
+      const originX = point.x;
+      const originY = Math.round(height * 0.5);
+      const duration = flightDuration(originX, originY, point.x, point.y);
+      const crowded = fireworks.getStats().rockets >= 4;
+      const burst = shellBurst(kind, width, height, crowded);
       if (fireworks.getStats().rockets < MAX_ROCKETS) {
         fireworks.launchTo({
           x: originX,
           y: originY,
-          targetX,
-          targetY,
+          targetX: point.x,
+          targetY: point.y,
           duration,
           type,
           colors,
+          lifeScale: burst.lifeScale,
+          gravityScale: burst.gravityScale,
+          density: burst.density,
+          ...(burst.radius ? { radius: burst.radius, reachTime: burst.reachTime } : {}),
         });
       }
       followTimers.push(
         window.setTimeout(() => {
-          showWish(targetX, targetY);
+          showWish(point.x, point.y);
           if (kind === "double" && fireworks) {
             const side = Math.random() < 0.5 ? -1 : 1;
-            fireworks.placeburst({
-              x: targetX + side * (72 + Math.random() * 28),
-              y: Math.max(70, targetY - 18 - Math.random() * 16),
-              type: "grand_peony",
-              colors: shellColorsForKind("chrysanthemum", Math.random),
-            });
+            const follow = shellBurst("chrysanthemum", width, height, crowded);
+            followTimers.push(
+              window.setTimeout(() => {
+                fireworks?.placeburst({
+                  x: point.x + side * (108 + Math.random() * 28),
+                  y: Math.max(96, point.y - 28 - Math.random() * 18),
+                  type: "grand_peony",
+                  colors: shellColorsForKind("chrysanthemum", Math.random),
+                  radius: Math.round((follow.radius ?? 160) * 0.78),
+                  reachTime: 420,
+                  lifeScale: 0.5,
+                  gravityScale: 0.18,
+                  density: follow.density,
+                });
+              }, 220),
+            );
           }
         }, duration),
       );
@@ -294,22 +311,29 @@ export default function FireworksShow({
         renderer: { preferred: "webgl2" },
         visuals: {
           trails: true,
-          trailFade: 0.07,
-          bloom: 1.12,
+          trailFade: 0.18,
+          bloom: 1.36,
+          burstVelocity: 0.76,
           pyroBurn: true,
-          sphereBurst: true,
+          sphereBurst: false,
           explosionFlashes: true,
           rocketExhaust: true,
+          sparkleChance: 0.22,
+          starChance: 0.03,
+          flashBangChance: 0,
+          opacity: 1,
         },
         show: {
           palettes: "single",
           maxRockets: MAX_ROCKETS,
+          maxParticles: 3200,
           openingSalvo: 0,
           launchInterval: 86_400_000,
         },
         performance: {
           preset: "high",
           adaptive: true,
+          secondary: 1,
           dprCap: 1.25,
           pauseWhenOffscreen: false,
         },

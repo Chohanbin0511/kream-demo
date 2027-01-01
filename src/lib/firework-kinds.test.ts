@@ -4,7 +4,10 @@ import {
   FIREWORK_CHOICES,
   parseFireworkChoice,
   resolveFireworkKind,
+  burstPoint,
+  shellBurst,
   shellColorsForKind,
+  shellRadius,
   shellTypeForKind,
 } from "./firework-kinds.ts";
 
@@ -28,9 +31,32 @@ test("each Korean firework kind maps to a festival shell", () => {
 });
 
 test("willow and palm stay gold while other shells pick a festival color", () => {
-  assert.deepEqual(shellColorsForKind("willow", () => 0.9), ["#FFD36A", "#FFC233", "#FFF4CC"]);
-  assert.deepEqual(shellColorsForKind("palm", () => 0.1), ["#FFD36A", "#FFC233", "#FFF4CC"]);
-  assert.deepEqual(shellColorsForKind("chrysanthemum", () => 0), ["#FF4B2B", "#FFD2C4"]);
-  assert.deepEqual(shellColorsForKind("ring", () => 0.99), ["#F4F7FF", "#FFFFFF"]);
+  assert.deepEqual(shellColorsForKind("willow", () => 0.9), ["#F0C14A", "#E0A83A", "#FFF1C4"]);
+  assert.deepEqual(shellColorsForKind("palm", () => 0.1), ["#F0C14A", "#E0A83A", "#FFF1C4"]);
+  assert.deepEqual(shellColorsForKind("chrysanthemum", () => 0), ["#E24B32", "#FFD8CC"]);
+  assert.deepEqual(shellColorsForKind("ring", () => 0.99), ["#3F9A86", "#D7F3EA"]);
   assert.equal(shellColorsForKind("double", () => 0.4).length, 2);
+});
+
+test("willow and palm keep the shell's natural spread", () => {
+  assert.equal(shellRadius("willow", 1280, 800), 0);
+  assert.equal(shellRadius("palm", 390, 844), 0);
+  assert.equal(shellBurst("willow", 1280, 800, false).radius, undefined);
+  assert.equal(shellBurst("palm", 1280, 800, false).radius, undefined);
+  assert.equal(shellBurst("chrysanthemum", 1280, 800, false).reachTime, 640);
+  assert.equal(shellRadius("chrysanthemum", 1280, 800) >= 180, true);
+  assert.equal(shellRadius("chrysanthemum", 1280, 800) <= 210, true);
+  assert.equal(shellBurst("palm", 1280, 800, true).density, 0.55);
+  assert.equal(shellBurst("willow", 1280, 800, true).lifeScale < shellBurst("willow", 1280, 800, false).lifeScale, true);
+});
+
+test("willow and palm burst high enough for the curtain to hang in the sky", () => {
+  const willow = burstPoint("willow", 640, 40, 1280, 800);
+  const palm = burstPoint("palm", 20, 20, 1280, 800);
+  const chrysanthemum = burstPoint("chrysanthemum", 640, 220, 1280, 800);
+  assert.equal(willow.y >= 160, true);
+  assert.equal(willow.y <= 240, true);
+  assert.equal(palm.x, 56);
+  assert.equal(palm.y, 120);
+  assert.equal(chrysanthemum.y, 220);
 });
