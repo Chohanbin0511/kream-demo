@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type PointerEvent,
+} from "react";
 import {
   createSeaStars,
   createShootingStar,
@@ -11,7 +18,12 @@ import {
   type SeaLight,
   type ShootingStar,
 } from "@/lib/east-sea-sky";
-import { createWishDeck } from "@/lib/newyear-wishes";
+import {
+  CUSTOM_WISH_STORAGE_KEY,
+  NEW_YEAR_WISHES,
+  createWishDeck,
+  parseCustomWishes,
+} from "@/lib/newyear-wishes";
 
 type Particle = {
   x: number;
@@ -39,15 +51,47 @@ type WishPop = {
 
 const COLORS = ["#ffd166", "#ff6b6b", "#7bdff2", "#f7f1e3", "#c77dff", "#80ed99"];
 
+function subscribeToCustomWishes() {
+  return () => {};
+}
+
+function readSavedWishText() {
+  return window.localStorage.getItem(CUSTOM_WISH_STORAGE_KEY) ?? "";
+}
+
+function readServerWishText() {
+  return "";
+}
+
 function pickColor(): string {
   return COLORS[Math.floor(Math.random() * COLORS.length)] ?? "#ffd166";
 }
 
 export default function FireworksShow({ name }: { name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const deckRef = useRef(createWishDeck(NEW_YEAR_WISHES));
+  const editingRef = useRef(true);
   const [bursts, setBursts] = useState(0);
   const [wishes, setWishes] = useState<WishPop[]>([]);
   const [light, setLight] = useState<SeaLight>("night");
+  const [editing, setEditing] = useState(true);
+  const [draftOverride, setDraftOverride] = useState<string | null>(null);
+  const [chosenWishes, setChosenWishes] = useState<string[] | null>(null);
+  const [formError, setFormError] = useState("");
+  const savedWishText = useSyncExternalStore(subscribeToCustomWishes, readSavedWishText, readServerWishText);
+  const savedWishes = parseCustomWishes(savedWishText);
+  const draft = draftOverride ?? savedWishText;
+  const customWishes = chosenWishes ?? savedWishes;
+  const customWishKey = customWishes.join("\n");
+
+  useEffect(() => {
+    editingRef.current = editing;
+  }, [editing]);
+
+  useEffect(() => {
+    const next = customWishKey === "" ? NEW_YEAR_WISHES : customWishKey.split("\n");
+    deckRef.current = createWishDeck(next);
+  }, [customWishKey]);
 
   useEffect(() => {
     const surface = canvasRef.current;
@@ -61,7 +105,7 @@ export default function FireworksShow({ name }: { name: string }) {
     const particles: Particle[] = [];
     const stars = createSeaStars(110);
     const shootingStars: ShootingStar[] = [];
-    const nextWish = createWishDeck();
+    const nextWish = () => deckRef.current();
     const wishTimers: number[] = [];
     let wishId = 0;
     let frame = 0;
@@ -171,7 +215,10 @@ export default function FireworksShow({ name }: { name: string }) {
       frame = window.requestAnimationFrame(draw);
     }
 
-    function onPointerDown(event: PointerEvent) {
+    function onPointerDown(event: globalThis.PointerEvent) {
+      if (editingRef.current) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest(".wish-editor, .wish-edit-btn")) return;
       launch(event.clientX, event.clientY);
     }
 
@@ -188,18 +235,74 @@ export default function FireworksShow({ name }: { name: string }) {
     };
   }, []);
 
+  function stopCanvas(event: PointerEvent<HTMLElement>) {
+    event.stopPropagation();
+  }
+
+  function startWithCustom(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = parseCustomWishes(draft);
+    if (parsed.length === 0) {
+      setFormError("덕담을 한 줄 이상 적어 주세요.");
+      return;
+    }
+    window.localStorage.setItem(CUSTOM_WISH_STORAGE_KEY, parsed.join("\n"));
+    setChosenWishes(parsed);
+    setDraftOverride(parsed.join("\n"));
+    setFormError("");
+    setWishes([]);
+    setEditing(false);
+  }
+
+  function startWithDefaults() {
+    window.localStorage.removeItem(CUSTOM_WISH_STORAGE_KEY);
+    setChosenWishes([]);
+    setFormError("");
+    setWishes([]);
+    setEditing(false);
+  }
+
   return (
     <main className="fireworks-page" data-light={light}>
       <canvas ref={canvasRef} className="fireworks-canvas" aria-hidden="true" />
       <div className="fireworks-copy">
         {name === "" ? null : <p className="fireworks-name">{name}</p>}
         <h1>새해 덕담</h1>
-        {bursts === 0 ? null : (
+        {bursts === 0 || editing ? null : (
           <p className="fireworks-count" aria-live="polite">
             폭죽 {bursts}번
           </p>
         )}
       </div>
+      {editing ? (
+        <form className="wish-editor" onSubmit={startWithCustom} onPointerDown={stopCanvas}>
+          <label htmlFor="custom-wishes">폭죽에 나올 덕담을 적어 주세요</label>
+          <p>한 줄에 하나씩 적으면, 누를 때마다 그 문구가 나와요.</p>
+          <textarea
+            id="custom-wishes"
+            value={draft}
+            onChange={(event) => setDraftOverride(event.target.value)}
+            rows={6}
+            placeholder={"올해는 웃을 일이 많길\n올해는 몸이 가볍길"}
+          />
+          {formError === "" ? null : <p className="wish-editor-error">{formError}</p>}
+          <div className="wish-editor-actions">
+            <button type="submit">이 덕담으로 시작</button>
+            <button type="button" onClick={startWithDefaults}>
+              기본 덕담으로 시작
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="wish-edit-btn"
+          onPointerDown={stopCanvas}
+          onClick={() => setEditing(true)}
+        >
+          덕담 바꾸기
+        </button>
+      )}
       {wishes.map((wish) => (
         <p
           key={wish.id}

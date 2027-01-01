@@ -342,6 +342,80 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+.wish-editor {
+  position: relative;
+  z-index: 3;
+  width: min(420px, calc(100% - 32px));
+  margin: 8px auto 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(8, 12, 24, 0.82);
+  color: #f7f1e3;
+  text-align: left;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.wish-editor label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.wish-editor p {
+  margin: 6px 0 0;
+  color: #d5d8e4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.wish-editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b2c3c;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.wish-editor-error {
+  color: #ffd0c8;
+}
+
+.wish-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wish-editor-actions button,
+.wish-edit-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: #f0d48a;
+  color: #1b2c3c;
+  font: inherit;
+  font-weight: 600;
+}
+
+.wish-editor-actions button[type="button"] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f7f1e3;
+}
+
+.wish-edit-btn {
+  position: fixed;
+  z-index: 3;
+  right: 16px;
+  bottom: 16px;
+}
+
 .firework-wish {
   position: fixed;
   z-index: 2;
