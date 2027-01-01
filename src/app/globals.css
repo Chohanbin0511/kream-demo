@@ -275,26 +275,45 @@ button {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: linear-gradient(#050914 0%, #1a2c48 63%, #071422 63%, #030910 100%);
+  background-color: #0b1c2c;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  background-size: cover;
   color: #f7f1e3;
 }
 
 .fireworks-page[data-light="day"] {
+  background-image: url("/east-sea-day.jpg");
   color: #1b2c3c;
 }
 
-.fireworks-page[data-light="day"] .fireworks-name {
+.fireworks-page[data-light="glow"] {
+  background-image: url("/east-sea-sunset.jpg");
+  color: #2a1c14;
+}
+
+.fireworks-page[data-light="night"] {
+  background-image: url("/east-sea-night.jpg");
+}
+
+.fireworks-page[data-light="day"] .fireworks-name,
+.fireworks-page[data-light="glow"] .fireworks-name {
   color: #8a4a16;
 }
 
-.fireworks-page[data-light="day"] .fireworks-copy p {
+.fireworks-page[data-light="day"] .fireworks-copy p,
+.fireworks-page[data-light="glow"] .fireworks-copy p {
   color: #24384a;
 }
 
+.fireworks-page[data-light="day"] .fireworks-copy h1,
 .fireworks-page[data-light="glow"] .fireworks-copy h1,
-.fireworks-page[data-light="glow"] .fireworks-name,
 .fireworks-page[data-light="night"] .fireworks-copy h1 {
-  text-shadow: 0 2px 16px rgba(8, 12, 24, 0.45);
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.55);
+}
+
+.fireworks-page[data-light="night"] .fireworks-copy h1 {
+  text-shadow: 0 2px 16px rgba(8, 12, 24, 0.55);
 }
 
 .fireworks-canvas {

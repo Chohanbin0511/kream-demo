@@ -9,9 +9,8 @@ import {
   type PointerEvent,
 } from "react";
 import {
-  createSeaStars,
   createShootingStar,
-  drawEastSea,
+  drawShootingStars,
   shouldSpawnShootingStar,
   skyAtAltitude,
   solarPosition,
@@ -103,7 +102,6 @@ export default function FireworksShow({ name }: { name: string }) {
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
-    const stars = createSeaStars(110);
     const shootingStars: ShootingStar[] = [];
     const nextWish = () => deckRef.current();
     const wishTimers: number[] = [];
@@ -179,7 +177,8 @@ export default function FireworksShow({ name }: { name: string }) {
         star.life -= 0.012;
         if (star.life <= 0 || star.x < -80 || star.x > width + 80) shootingStars.splice(index, 1);
       }
-      drawEastSea(context, width, height, performance.now(), now, stars, shootingStars);
+      context.clearRect(0, 0, width, height);
+      drawShootingStars(context, shootingStars, width, height * 0.62);
 
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
