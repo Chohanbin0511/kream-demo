@@ -2,6 +2,11 @@ export const FIREWORK_CHOICES = ["random", "chrysanthemum", "willow", "ring", "p
 
 export type FireworkChoice = (typeof FIREWORK_CHOICES)[number];
 export type FireworkKind = Exclude<FireworkChoice, "random">;
+export type FestivalShell =
+  | "imperial_chrysanthemum"
+  | "weeping_willow"
+  | "diamond_ring"
+  | "royal_palm";
 
 export const FIREWORK_LABELS: Record<FireworkChoice, string> = {
   random: "무작위",
@@ -16,32 +21,18 @@ export const FIREWORK_STORAGE_KEY = "newyear-firework-kind";
 
 const FIREWORK_KINDS: FireworkKind[] = ["chrysanthemum", "willow", "ring", "palm", "double"];
 
-export type BurstSeed = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  color: string;
-  size: number;
-  gravity: number;
-  drag: number;
-  decay: number;
-  streak: number;
-};
+const FESTIVAL_COLORS = [
+  ["#E24B32", "#FFD8CC"],
+  ["#E39A3A", "#FFE6B8"],
+  ["#F0C14A", "#FFF4C8"],
+  ["#3E8FBF", "#D7EEF8"],
+  ["#E8896A", "#FFE4D6"],
+  ["#D4B06A", "#FFF1CC"],
+  ["#C45C4A", "#FFE0D4"],
+  ["#3F9A86", "#D7F3EA"],
+] as const;
 
-export type BurstFollowUp = {
-  delay: number;
-  x: number;
-  y: number;
-  kind: FireworkKind;
-  scale: number;
-};
-
-export type BurstPlan = {
-  particles: BurstSeed[];
-  followUps: BurstFollowUp[];
-};
+const GOLD_COLORS = ["#F0C14A", "#E0A83A", "#FFF1C4"] as const;
 
 export function parseFireworkChoice(value: string): FireworkChoice {
   return FIREWORK_CHOICES.find((choice) => choice === value) ?? "random";
@@ -53,98 +44,126 @@ export function resolveFireworkKind(choice: FireworkChoice, random: () => number
   return FIREWORK_KINDS[index] ?? "chrysanthemum";
 }
 
-function spark(
-  x: number,
-  y: number,
-  angle: number,
-  speed: number,
-  color: string,
-  size: number,
-  streak: number,
-  gravity: number,
-  drag: number,
-  decay: number,
-): BurstSeed {
+export type ShellBurst = {
+  radius?: number;
+  reachTime?: number;
+  lifeScale: number;
+  gravityScale: number;
+  density: number;
+};
+
+export function shellRadius(kind: FireworkKind, width: number, height: number): number {
+  switch (kind) {
+    case "willow":
+    case "palm":
+      return 0;
+    case "ring":
+      return Math.round(Math.min(200, Math.max(120, Math.min(width * 0.26, height * 0.22))));
+    case "chrysanthemum":
+    case "double":
+      return Math.round(Math.min(210, Math.max(148, Math.min(width * 0.28, height * 0.26))));
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
+  }
+}
+
+export function burstPoint(
+  kind: FireworkKind,
+  clientX: number,
+  clientY: number,
+  width: number,
+  height: number,
+): { x: number; y: number } {
+  let minY = 96;
+  let skyFloor = 0.56;
+  switch (kind) {
+    case "willow":
+      minY = Math.max(160, Math.round(height * 0.2));
+      skyFloor = 0.3;
+      break;
+    case "palm":
+      minY = Math.max(120, Math.round(height * 0.14));
+      skyFloor = 0.15;
+      break;
+    case "ring":
+      minY = Math.max(120, Math.round(height * 0.16));
+      skyFloor = 0.32;
+      break;
+    case "chrysanthemum":
+    case "double":
+      minY = 120;
+      skyFloor = 0.32;
+      break;
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
+  }
+  const maxY = Math.max(minY, Math.round(height * skyFloor));
   return {
-    x,
-    y,
-    vx: Math.cos(angle) * speed,
-    vy: Math.sin(angle) * speed,
-    life: 1,
-    color,
-    size,
-    gravity,
-    drag,
-    decay,
-    streak,
+    x: Math.min(Math.max(clientX, 56), Math.max(56, width - 56)),
+    y: Math.min(Math.max(clientY, minY), maxY),
   };
 }
 
-export function planBurst(
+export function shellBurst(
   kind: FireworkKind,
-  x: number,
-  y: number,
-  color: string,
-  random: () => number,
-  scale = 1,
-): BurstPlan {
+  width: number,
+  height: number,
+  crowded: boolean,
+): ShellBurst {
+  const radius = shellRadius(kind, width, height);
+  const density = crowded ? 0.55 : 1;
+  const fade = crowded ? 0.84 : 1;
   switch (kind) {
-    case "chrysanthemum": {
-      const count = Math.max(18, Math.round(78 * scale));
-      const particles = Array.from({ length: count }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / count + random() * 0.12;
-        const speed = (2.6 + random() * 2.8) * scale;
-        return spark(x, y, angle, speed, color, 2.3 * scale, 6.4, 0.03, 0.986, 0.013);
-      });
-      return { particles, followUps: [] };
+    case "willow":
+      return { lifeScale: 0.58 * fade, gravityScale: 1.15, density: crowded ? 0.55 : 0.92 };
+    case "palm":
+      return { lifeScale: 0.28 * fade, gravityScale: 0.18, density };
+    case "chrysanthemum":
+      return { radius, reachTime: 640, lifeScale: 0.48 * fade, gravityScale: 0.16, density };
+    case "ring":
+      return { radius, reachTime: 420, lifeScale: 0.54 * fade, gravityScale: 0.2, density };
+    case "double":
+      return { radius, reachTime: 600, lifeScale: 0.48 * fade, gravityScale: 0.16, density };
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
     }
-    case "willow": {
-      const count = Math.max(14, Math.round(46 * scale));
-      const particles = Array.from({ length: count }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / count + random() * 0.18;
-        const speed = (2.1 + random() * 1.8) * scale;
-        return spark(x, y, angle, speed, color, 2 * scale, 11, 0.042, 0.992, 0.0075);
-      });
-      return { particles, followUps: [] };
+  }
+}
+
+export function shellTypeForKind(kind: FireworkKind): FestivalShell {
+  switch (kind) {
+    case "chrysanthemum":
+      return "imperial_chrysanthemum";
+    case "willow":
+      return "weeping_willow";
+    case "ring":
+      return "diamond_ring";
+    case "palm":
+      return "royal_palm";
+    case "double":
+      return "imperial_chrysanthemum";
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
     }
-    case "ring": {
-      const particles: BurstSeed[] = [];
-      const rings = [
-        { count: Math.max(16, Math.round(42 * scale)), speed: 3.8 * scale },
-        { count: Math.max(10, Math.round(24 * scale)), speed: 2.1 * scale },
-      ];
-      for (const ring of rings) {
-        for (let index = 0; index < ring.count; index += 1) {
-          const angle = (Math.PI * 2 * index) / ring.count;
-          particles.push(spark(x, y, angle, ring.speed, color, 1.9 * scale, 3.6, 0.01, 0.99, 0.015));
-        }
-      }
-      return { particles, followUps: [] };
-    }
-    case "palm": {
-      const count = Math.max(6, Math.round(11 * scale));
-      const particles = Array.from({ length: count }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / count + random() * 0.08;
-        const speed = (4.4 + random() * 1.6) * scale;
-        return spark(x, y, angle, speed, color, 3.4 * scale, 11, 0.042, 0.984, 0.012);
-      });
-      return { particles, followUps: [] };
-    }
+  }
+}
+
+export function shellColorsForKind(kind: FireworkKind, random: () => number): string[] {
+  switch (kind) {
+    case "willow":
+    case "palm":
+      return [...GOLD_COLORS];
+    case "chrysanthemum":
+    case "ring":
     case "double": {
-      const first = planBurst("chrysanthemum", x, y, color, random, scale * 0.82);
-      if (scale < 0.7) return first;
-      const followUps = Array.from({ length: 5 }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / 5 + random() * 0.3;
-        const distance = 34 + random() * 28;
-        return {
-          delay: 16 + index * 3,
-          x: x + Math.cos(angle) * distance,
-          y: y + Math.sin(angle) * distance,
-          kind: "chrysanthemum" as const,
-          scale: 0.42,
-        };
-      });
-      return { particles: first.particles, followUps };
+      const index = Math.min(FESTIVAL_COLORS.length - 1, Math.floor(random() * FESTIVAL_COLORS.length));
+      return [...(FESTIVAL_COLORS[index] ?? FESTIVAL_COLORS[0])];
     }
     default: {
       const exhaustive: never = kind;

@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type PointerEvent,
 } from "react";
+import type { GrandFireworks as GrandFireworksEngine } from "grand-fireworks-js";
 import {
   createShootingStar,
   drawShootingStars,
@@ -21,12 +22,13 @@ import {
   FIREWORK_CHOICES,
   FIREWORK_LABELS,
   FIREWORK_STORAGE_KEY,
+  burstPoint,
   parseFireworkChoice,
-  planBurst,
   resolveFireworkKind,
-  type BurstSeed,
+  shellBurst,
+  shellColorsForKind,
+  shellTypeForKind,
   type FireworkChoice,
-  type FireworkKind,
 } from "@/lib/firework-kinds";
 import {
   DEFAULT_NEWYEAR_TITLE,
@@ -42,33 +44,15 @@ import {
   parseCustomWishes,
 } from "@/lib/newyear-wishes";
 
-type Particle = BurstSeed;
-
-type Rocket = {
-  x: number;
-  y: number;
-  targetY: number;
-  color: string;
-  kind: FireworkKind;
-};
-
-type PendingBurst = {
-  frames: number;
-  x: number;
-  y: number;
-  color: string;
-  kind: FireworkKind;
-  scale: number;
-};
-
 type WishPop = {
   id: number;
   text: string;
   x: number;
   y: number;
+  below: boolean;
 };
 
-const COLORS = ["#ffbf1f", "#ff3b30", "#00c2ff", "#ff7a00", "#c44dff", "#3DDC64"];
+const MAX_ROCKETS = 8;
 
 function subscribeToCustomWishes() {
   return () => {};
@@ -80,10 +64,6 @@ function readSavedWishText() {
 
 function readServerWishText() {
   return "";
-}
-
-function pickColor(): string {
-  return COLORS[Math.floor(Math.random() * COLORS.length)] ?? "#ffd166";
 }
 
 function subscribeToHeading() {
@@ -117,6 +97,10 @@ function writeGreetingUrl(name: string, title: string) {
   if (title === DEFAULT_NEWYEAR_TITLE) url.searchParams.delete("t");
   else url.searchParams.set("t", title);
   window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+}
+
+function flightDuration(fromX: number, fromY: number, toX: number, toY: number) {
+  return Math.max(320, Math.min(780, Math.hypot(toX - fromX, toY - fromY) * 0.9));
 }
 
 export default function FireworksShow({
@@ -183,12 +167,12 @@ export default function FireworksShow({
     const canvas = surface;
     const context = drawing;
 
-    const rockets: Rocket[] = [];
-    const particles: Particle[] = [];
-    const pendingBursts: PendingBurst[] = [];
     const shootingStars: ShootingStar[] = [];
     const nextWish = () => deckRef.current();
     const wishTimers: number[] = [];
+    const followTimers: number[] = [];
+    let fireworks: GrandFireworksEngine | null = null;
+    let cancelled = false;
     let wishId = 0;
     let frame = 0;
     let width = 0;
@@ -206,31 +190,16 @@ export default function FireworksShow({
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, width, height);
     }
 
-    function spawnBurst(x: number, y: number, color: string, kind: FireworkKind, scale: number) {
-      const plan = planBurst(kind, x, y, color, Math.random, scale);
-      particles.push(...plan.particles);
-      for (const follow of plan.followUps) {
-        pendingBursts.push({
-          frames: follow.delay,
-          x: follow.x,
-          y: follow.y,
-          color: Math.random() > 0.4 ? color : pickColor(),
-          kind: follow.kind,
-          scale: follow.scale,
-        });
-      }
-    }
-
-    function explode(x: number, y: number, color: string, kind: FireworkKind) {
-      spawnBurst(x, y, color, kind, 1);
+    function showWish(x: number, y: number) {
       setBursts((count) => count + 1);
       wishId += 1;
       const id = wishId;
       const text = nextWish();
       const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
-      setWishes((current) => [...current.slice(-2), { id, text, x: left, y }]);
+      setWishes([{ id, text, x: left, y: Math.min(Math.max(y + 168, height * 0.64), height - 156), below: true }]);
       wishTimers.push(
         window.setTimeout(() => {
           setWishes((current) => current.filter((wish) => wish.id !== id));
@@ -239,13 +208,55 @@ export default function FireworksShow({
     }
 
     function launch(clientX: number, clientY: number) {
-      rockets.push({
-        x: clientX,
-        y: height - 12,
-        targetY: Math.max(80, clientY),
-        color: pickColor(),
-        kind: resolveFireworkKind(kindRef.current, Math.random),
-      });
+      if (!fireworks) return;
+      const kind = resolveFireworkKind(kindRef.current, Math.random);
+      const type = shellTypeForKind(kind);
+      const colors = shellColorsForKind(kind, Math.random);
+      const point = burstPoint(kind, clientX, clientY, width, height);
+      const originX = point.x;
+      const originY = Math.round(height * 0.5);
+      const duration = flightDuration(originX, originY, point.x, point.y);
+      const crowded = fireworks.getStats().rockets >= 4;
+      const burst = shellBurst(kind, width, height, crowded);
+      if (fireworks.getStats().rockets < MAX_ROCKETS) {
+        fireworks.launchTo({
+          x: originX,
+          y: originY,
+          targetX: point.x,
+          targetY: point.y,
+          duration,
+          type,
+          colors,
+          lifeScale: burst.lifeScale,
+          gravityScale: burst.gravityScale,
+          density: burst.density,
+          ...(burst.radius ? { radius: burst.radius, reachTime: burst.reachTime } : {}),
+        });
+      }
+      followTimers.push(
+        window.setTimeout(() => {
+          showWish(point.x, point.y);
+          if (kind === "double" && fireworks) {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const follow = shellBurst("chrysanthemum", width, height, crowded);
+            followTimers.push(
+              window.setTimeout(() => {
+                fireworks?.placeburst({
+                  x: point.x + side * (108 + Math.random() * 28),
+                  y: Math.max(96, point.y - 28 - Math.random() * 18),
+                  type: "grand_peony",
+                  colors: shellColorsForKind("chrysanthemum", Math.random),
+                  radius: Math.round((follow.radius ?? 160) * 0.78),
+                  reachTime: 420,
+                  lifeScale: 0.5,
+                  gravityScale: 0.18,
+                  density: follow.density,
+                });
+              }, 220),
+            );
+          }
+        }, duration),
+      );
       clicks += 1;
       if (shootingStars.length === 0 && shouldSpawnShootingStar(clicks, Math.random())) {
         shootingStars.push(createShootingStar(width, height, Math.random()));
@@ -266,87 +277,11 @@ export default function FireworksShow({
         star.life -= 0.012;
         if (star.life <= 0 || star.x < -80 || star.x > width + 80) shootingStars.splice(index, 1);
       }
-      context.clearRect(0, 0, width, height);
+      context.globalCompositeOperation = "destination-out";
+      context.fillStyle = shownLight === "day" || shownLight === "glow" ? "rgba(0, 0, 0, 0.15)" : "rgba(0, 0, 0, 0.11)";
+      context.fillRect(0, 0, width, height);
+      context.globalCompositeOperation = "source-over";
       drawShootingStars(context, shootingStars, width, height * 0.62);
-
-      for (let index = rockets.length - 1; index >= 0; index -= 1) {
-        const rocket = rockets[index];
-        rocket.y -= 9;
-        context.save();
-        context.strokeStyle = rocket.color;
-        context.lineWidth = 2.4;
-        context.lineCap = "round";
-        context.shadowColor = rocket.color;
-        context.shadowBlur = 12;
-        context.beginPath();
-        context.moveTo(rocket.x, rocket.y + 18);
-        context.lineTo(rocket.x, rocket.y);
-        context.stroke();
-        context.fillStyle = "#fff8e8";
-        context.beginPath();
-        context.arc(rocket.x, rocket.y, 3.1, 0, Math.PI * 2);
-        context.fill();
-        context.restore();
-        if (rocket.y <= rocket.targetY) {
-          explode(rocket.x, rocket.y, rocket.color, rocket.kind);
-          rockets.splice(index, 1);
-        }
-      }
-
-      for (let index = pendingBursts.length - 1; index >= 0; index -= 1) {
-        const pending = pendingBursts[index];
-        pending.frames -= 1;
-        if (pending.frames > 0) continue;
-        spawnBurst(pending.x, pending.y, pending.color, pending.kind, pending.scale);
-        pendingBursts.splice(index, 1);
-      }
-
-      for (let index = particles.length - 1; index >= 0; index -= 1) {
-        const particle = particles[index];
-        particle.vx *= particle.drag;
-        particle.vy = particle.vy * particle.drag + particle.gravity;
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.life -= particle.decay;
-        if (particle.life <= 0) {
-          particles.splice(index, 1);
-          continue;
-        }
-        const fade = Math.max(particle.life, 0);
-        const speed = Math.hypot(particle.vx, particle.vy);
-        const length = Math.max(particle.size * 6.5, speed * particle.streak);
-        const dirX = speed < 0.05 ? 0 : particle.vx / speed;
-        const dirY = speed < 0.05 ? 1 : particle.vy / speed;
-        const tailX = particle.x - dirX * length;
-        const tailY = particle.y - dirY * length;
-        context.save();
-        context.lineCap = "round";
-        context.globalAlpha = fade * 0.28;
-        context.strokeStyle = "rgba(8, 14, 24, 0.9)";
-        context.lineWidth = particle.size + 2.4;
-        context.beginPath();
-        context.moveTo(tailX, tailY);
-        context.lineTo(particle.x, particle.y);
-        context.stroke();
-        context.globalAlpha = fade;
-        context.shadowColor = particle.color;
-        context.shadowBlur = 12;
-        context.strokeStyle = particle.color;
-        context.lineWidth = Math.max(1.8, particle.size * 0.9);
-        context.beginPath();
-        context.moveTo(tailX, tailY);
-        context.lineTo(particle.x, particle.y);
-        context.stroke();
-        context.shadowBlur = 0;
-        context.strokeStyle = "rgba(255, 252, 244, 0.9)";
-        context.lineWidth = Math.max(0.8, particle.size * 0.28);
-        context.beginPath();
-        context.moveTo(particle.x - dirX * length * 0.35, particle.y - dirY * length * 0.35);
-        context.lineTo(particle.x, particle.y);
-        context.stroke();
-        context.restore();
-      }
-
       frame = window.requestAnimationFrame(draw);
     }
 
@@ -363,12 +298,59 @@ export default function FireworksShow({
     window.addEventListener("pointerdown", onPointerDown);
     frame = window.requestAnimationFrame(draw);
 
+    void import("grand-fireworks-js").then((loaded) => {
+      if (cancelled) return;
+      const GrandFireworks = loaded.default;
+      fireworks = new GrandFireworks({
+        mode: "fullscreen",
+        placement: "overlay",
+        background: false,
+        zIndex: 1,
+        autoStart: false,
+        baseStyle: "cinematic",
+        renderer: { preferred: "webgl2" },
+        visuals: {
+          trails: true,
+          trailFade: 0.18,
+          bloom: 1.36,
+          burstVelocity: 0.76,
+          pyroBurn: true,
+          sphereBurst: false,
+          explosionFlashes: true,
+          rocketExhaust: true,
+          sparkleChance: 0.22,
+          starChance: 0.03,
+          flashBangChance: 0,
+          opacity: 1,
+        },
+        show: {
+          palettes: "single",
+          maxRockets: MAX_ROCKETS,
+          maxParticles: 3200,
+          openingSalvo: 0,
+          launchInterval: 86_400_000,
+        },
+        performance: {
+          preset: "high",
+          adaptive: true,
+          secondary: 1,
+          dprCap: 1.25,
+          pauseWhenOffscreen: false,
+        },
+        sound: { enabled: false },
+      });
+      fireworks.start();
+    });
+
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
       for (const timer of wishTimers) window.clearTimeout(timer);
+      for (const timer of followTimers) window.clearTimeout(timer);
+      fireworks?.destroy();
     };
   }, []);
 
@@ -535,7 +517,7 @@ export default function FireworksShow({
         <p
           key={wish.id}
           className="firework-wish"
-          data-below={wish.y < 140}
+          data-below={wish.below}
           style={{ left: wish.x, top: wish.y }}
         >
           {wish.text}
