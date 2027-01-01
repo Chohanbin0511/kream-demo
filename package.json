@@ -7,7 +7,7 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/calendar.test.ts src/lib/password.test.ts src/lib/family.test.ts src/lib/record-crypto.test.ts src/lib/content.test.ts src/lib/weather.test.ts src/lib/holidays.test.ts src/lib/newyear-wishes.test.ts src/lib/newyear-heading.test.ts src/lib/east-sea-sky.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/calendar.test.ts src/lib/password.test.ts src/lib/family.test.ts src/lib/record-crypto.test.ts src/lib/content.test.ts src/lib/weather.test.ts src/lib/holidays.test.ts src/lib/newyear-wishes.test.ts src/lib/newyear-heading.test.ts src/lib/east-sea-sky.test.ts src/lib/firework-kinds.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

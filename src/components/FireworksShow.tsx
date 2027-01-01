@@ -18,6 +18,17 @@ import {
   type ShootingStar,
 } from "@/lib/east-sea-sky";
 import {
+  FIREWORK_CHOICES,
+  FIREWORK_LABELS,
+  FIREWORK_STORAGE_KEY,
+  parseFireworkChoice,
+  planBurst,
+  resolveFireworkKind,
+  type BurstSeed,
+  type FireworkChoice,
+  type FireworkKind,
+} from "@/lib/firework-kinds";
+import {
   DEFAULT_NEWYEAR_TITLE,
   NEWYEAR_HEADING_STORAGE_KEY,
   cleanHeadingPart,
@@ -31,21 +42,23 @@ import {
   parseCustomWishes,
 } from "@/lib/newyear-wishes";
 
-type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  color: string;
-  size: number;
-};
+type Particle = BurstSeed;
 
 type Rocket = {
   x: number;
   y: number;
   targetY: number;
   color: string;
+  kind: FireworkKind;
+};
+
+type PendingBurst = {
+  frames: number;
+  x: number;
+  y: number;
+  color: string;
+  kind: FireworkKind;
+  scale: number;
 };
 
 type WishPop = {
@@ -85,6 +98,18 @@ function readServerHeading() {
   return "";
 }
 
+function subscribeToFireworkKind() {
+  return () => {};
+}
+
+function readSavedFireworkKind() {
+  return window.localStorage.getItem(FIREWORK_STORAGE_KEY) ?? "";
+}
+
+function readServerFireworkKind() {
+  return "";
+}
+
 function writeGreetingUrl(name: string, title: string) {
   const url = new URL(window.location.href);
   if (name === "") url.searchParams.delete("n");
@@ -108,6 +133,7 @@ export default function FireworksShow({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const deckRef = useRef(createWishDeck(NEW_YEAR_WISHES));
   const editingRef = useRef(true);
+  const kindRef = useRef<FireworkChoice>("random");
   const [bursts, setBursts] = useState(0);
   const [wishes, setWishes] = useState<WishPop[]>([]);
   const [light, setLight] = useState<SeaLight>("night");
@@ -121,7 +147,10 @@ export default function FireworksShow({
   const [shownTitle, setShownTitle] = useState(title);
   const [headingChosen, setHeadingChosen] = useState(false);
   const [shareNote, setShareNote] = useState("");
+  const [kindOverride, setKindOverride] = useState<FireworkChoice | null>(null);
   const savedWishText = useSyncExternalStore(subscribeToCustomWishes, readSavedWishText, readServerWishText);
+  const savedKindText = useSyncExternalStore(subscribeToFireworkKind, readSavedFireworkKind, readServerFireworkKind);
+  const kindChoice = kindOverride ?? parseFireworkChoice(savedKindText);
   const savedHeadingText = useSyncExternalStore(subscribeToHeading, readSavedHeading, readServerHeading);
   const savedHeading = parseStoredHeading(savedHeadingText);
   const savedWishes = parseCustomWishes(savedWishText);
@@ -138,6 +167,10 @@ export default function FireworksShow({
   }, [editing]);
 
   useEffect(() => {
+    kindRef.current = kindChoice;
+  }, [kindChoice]);
+
+  useEffect(() => {
     const next = customWishKey === "" ? NEW_YEAR_WISHES : customWishKey.split("\n");
     deckRef.current = createWishDeck(next);
   }, [customWishKey]);
@@ -152,6 +185,7 @@ export default function FireworksShow({
 
     const rockets: Rocket[] = [];
     const particles: Particle[] = [];
+    const pendingBursts: PendingBurst[] = [];
     const shootingStars: ShootingStar[] = [];
     const nextWish = () => deckRef.current();
     const wishTimers: number[] = [];
@@ -174,20 +208,23 @@ export default function FireworksShow({
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
 
-    function explode(x: number, y: number, color: string) {
-      for (let index = 0; index < 64; index += 1) {
-        const angle = (Math.PI * 2 * index) / 64 + Math.random() * 0.2;
-        const speed = 1.8 + Math.random() * 3.8;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          color: Math.random() > 0.35 ? color : pickColor(),
-          size: 3.4 + Math.random() * 2.8,
+    function spawnBurst(x: number, y: number, color: string, kind: FireworkKind, scale: number) {
+      const plan = planBurst(kind, x, y, color, Math.random, scale);
+      particles.push(...plan.particles);
+      for (const follow of plan.followUps) {
+        pendingBursts.push({
+          frames: follow.delay,
+          x: follow.x,
+          y: follow.y,
+          color: Math.random() > 0.4 ? color : pickColor(),
+          kind: follow.kind,
+          scale: follow.scale,
         });
       }
+    }
+
+    function explode(x: number, y: number, color: string, kind: FireworkKind) {
+      spawnBurst(x, y, color, kind, 1);
       setBursts((count) => count + 1);
       wishId += 1;
       const id = wishId;
@@ -207,6 +244,7 @@ export default function FireworksShow({
         y: height - 12,
         targetY: Math.max(80, clientY),
         color: pickColor(),
+        kind: resolveFireworkKind(kindRef.current, Math.random),
       });
       clicks += 1;
       if (shootingStars.length === 0 && shouldSpawnShootingStar(clicks, Math.random())) {
@@ -250,43 +288,62 @@ export default function FireworksShow({
         context.fill();
         context.restore();
         if (rocket.y <= rocket.targetY) {
-          explode(rocket.x, rocket.y, rocket.color);
+          explode(rocket.x, rocket.y, rocket.color, rocket.kind);
           rockets.splice(index, 1);
         }
       }
 
+      for (let index = pendingBursts.length - 1; index >= 0; index -= 1) {
+        const pending = pendingBursts[index];
+        pending.frames -= 1;
+        if (pending.frames > 0) continue;
+        spawnBurst(pending.x, pending.y, pending.color, pending.kind, pending.scale);
+        pendingBursts.splice(index, 1);
+      }
+
       for (let index = particles.length - 1; index >= 0; index -= 1) {
         const particle = particles[index];
+        particle.vx *= particle.drag;
+        particle.vy = particle.vy * particle.drag + particle.gravity;
         particle.x += particle.vx;
         particle.y += particle.vy;
-        particle.vy += 0.035;
-        particle.life -= 0.016;
+        particle.life -= particle.decay;
         if (particle.life <= 0) {
           particles.splice(index, 1);
           continue;
         }
         const fade = Math.max(particle.life, 0);
+        const speed = Math.hypot(particle.vx, particle.vy);
+        const length = Math.max(particle.size * 6.5, speed * particle.streak);
+        const dirX = speed < 0.05 ? 0 : particle.vx / speed;
+        const dirY = speed < 0.05 ? 1 : particle.vy / speed;
+        const tailX = particle.x - dirX * length;
+        const tailY = particle.y - dirY * length;
         context.save();
-        context.globalAlpha = fade * 0.7;
-        context.fillStyle = particle.color;
+        context.lineCap = "round";
+        context.globalAlpha = fade * 0.28;
+        context.strokeStyle = "rgba(8, 14, 24, 0.9)";
+        context.lineWidth = particle.size + 2.4;
         context.beginPath();
-        context.arc(particle.x, particle.y, particle.size + 5.5, 0, Math.PI * 2);
-        context.fill();
+        context.moveTo(tailX, tailY);
+        context.lineTo(particle.x, particle.y);
+        context.stroke();
         context.globalAlpha = fade;
         context.shadowColor = particle.color;
-        context.shadowBlur = 18;
-        context.fillStyle = particle.color;
+        context.shadowBlur = 12;
+        context.strokeStyle = particle.color;
+        context.lineWidth = Math.max(1.8, particle.size * 0.9);
         context.beginPath();
-        context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        context.fill();
-        context.shadowBlur = 0;
-        context.lineWidth = 1.4;
-        context.strokeStyle = "rgba(12, 18, 28, 0.55)";
+        context.moveTo(tailX, tailY);
+        context.lineTo(particle.x, particle.y);
         context.stroke();
-        context.fillStyle = "rgba(255, 255, 255, 0.92)";
+        context.shadowBlur = 0;
+        context.strokeStyle = "rgba(255, 252, 244, 0.9)";
+        context.lineWidth = Math.max(0.8, particle.size * 0.28);
         context.beginPath();
-        context.arc(particle.x - particle.size * 0.22, particle.y - particle.size * 0.22, Math.max(0.8, particle.size * 0.22), 0, Math.PI * 2);
-        context.fill();
+        context.moveTo(particle.x - dirX * length * 0.35, particle.y - dirY * length * 0.35);
+        context.lineTo(particle.x, particle.y);
+        context.stroke();
         context.restore();
       }
 
@@ -296,7 +353,7 @@ export default function FireworksShow({
     function onPointerDown(event: globalThis.PointerEvent) {
       if (editingRef.current) return;
       const target = event.target;
-      if (target instanceof Element && target.closest(".wish-editor, .wish-edit-btn, .wish-share-btn")) return;
+      if (target instanceof Element && target.closest(".wish-editor, .wish-edit-btn, .wish-share-btn, .firework-kinds")) return;
       launch(event.clientX, event.clientY);
     }
 
@@ -358,6 +415,11 @@ export default function FireworksShow({
     setFormError("");
     setWishes([]);
     setEditing(false);
+  }
+
+  function chooseKind(choice: FireworkChoice) {
+    setKindOverride(choice);
+    window.localStorage.setItem(FIREWORK_STORAGE_KEY, choice);
   }
 
   async function copyShareLink() {
@@ -453,6 +515,20 @@ export default function FireworksShow({
             덕담 바꾸기
           </button>
           {shareNote === "" ? null : <p className="wish-share-note">{shareNote}</p>}
+          <div className="firework-kinds" role="radiogroup" aria-label="폭죽 종류" onPointerDown={stopCanvas}>
+            {FIREWORK_CHOICES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                role="radio"
+                aria-checked={kindChoice === choice}
+                data-active={kindChoice === choice}
+                onClick={() => chooseKind(choice)}
+              >
+                {FIREWORK_LABELS[choice]}
+              </button>
+            ))}
+          </div>
         </>
       )}
       {wishes.map((wish) => (

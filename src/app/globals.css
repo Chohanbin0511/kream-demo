@@ -563,6 +563,48 @@ body:has(.fireworks-page) {
   color: rgba(27, 44, 60, 0.88);
 }
 
+.firework-kinds {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  width: min(420px, calc(100% - 24px));
+  transform: translateX(-50%);
+}
+
+.firework-kinds button {
+  border: 0;
+  padding: 4px 2px;
+  background: transparent;
+  color: rgba(247, 241, 227, 0.82);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 8px rgba(8, 12, 24, 0.55);
+}
+
+.firework-kinds button[data-active="true"] {
+  color: #fff6df;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fireworks-page[data-light="day"] .firework-kinds button,
+.fireworks-page[data-light="glow"] .firework-kinds button {
+  color: rgba(27, 44, 60, 0.78);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
+}
+
+.fireworks-page[data-light="day"] .firework-kinds button[data-active="true"],
+.fireworks-page[data-light="glow"] .firework-kinds button[data-active="true"] {
+  color: #1b2c3c;
+}
+
 .firework-wish {
   position: fixed;
   z-index: 2;

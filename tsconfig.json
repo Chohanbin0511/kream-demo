@@ -47,6 +47,7 @@
     "src/lib/holidays.test.ts",
     "src/lib/newyear-wishes.test.ts",
     "src/lib/newyear-heading.test.ts",
-    "src/lib/east-sea-sky.test.ts"
+    "src/lib/east-sea-sky.test.ts",
+    "src/lib/firework-kinds.test.ts"
   ]
 }
