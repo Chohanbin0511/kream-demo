@@ -90,58 +90,58 @@ export function planBurst(
 ): BurstPlan {
   switch (kind) {
     case "chrysanthemum": {
-      const count = Math.max(18, Math.round(78 * scale));
+      const count = Math.max(16, Math.round(52 * scale));
       const particles = Array.from({ length: count }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / count + random() * 0.12;
-        const speed = (2.6 + random() * 2.8) * scale;
-        return spark(x, y, angle, speed, color, 2.3 * scale, 6.4, 0.03, 0.986, 0.013);
+        const angle = (Math.PI * 2 * index) / count + random() * 0.1;
+        const speed = (2.4 + random() * 2.4) * scale;
+        return spark(x, y, angle, speed, color, 1.95 * scale, 7.2, 0.028, 0.984, 0.016);
       });
       return { particles, followUps: [] };
     }
     case "willow": {
-      const count = Math.max(14, Math.round(46 * scale));
+      const count = Math.max(12, Math.round(34 * scale));
       const particles = Array.from({ length: count }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / count + random() * 0.18;
-        const speed = (2.1 + random() * 1.8) * scale;
-        return spark(x, y, angle, speed, color, 2 * scale, 11, 0.042, 0.992, 0.0075);
+        const angle = (Math.PI * 2 * index) / count + random() * 0.16;
+        const speed = (1.9 + random() * 1.6) * scale;
+        return spark(x, y, angle, speed, color, 1.7 * scale, 12, 0.038, 0.99, 0.01);
       });
       return { particles, followUps: [] };
     }
     case "ring": {
       const particles: BurstSeed[] = [];
       const rings = [
-        { count: Math.max(16, Math.round(42 * scale)), speed: 3.8 * scale },
-        { count: Math.max(10, Math.round(24 * scale)), speed: 2.1 * scale },
+        { count: Math.max(14, Math.round(32 * scale)), speed: 3.6 * scale },
+        { count: Math.max(10, Math.round(18 * scale)), speed: 2 * scale },
       ];
       for (const ring of rings) {
         for (let index = 0; index < ring.count; index += 1) {
           const angle = (Math.PI * 2 * index) / ring.count;
-          particles.push(spark(x, y, angle, ring.speed, color, 1.9 * scale, 3.6, 0.01, 0.99, 0.015));
+          particles.push(spark(x, y, angle, ring.speed, color, 1.8 * scale, 4.8, 0.012, 0.988, 0.017));
         }
       }
       return { particles, followUps: [] };
     }
     case "palm": {
-      const count = Math.max(6, Math.round(11 * scale));
+      const count = Math.max(6, Math.round(10 * scale));
       const particles = Array.from({ length: count }, (_, index) => {
         const angle = (Math.PI * 2 * index) / count + random() * 0.08;
-        const speed = (4.4 + random() * 1.6) * scale;
-        return spark(x, y, angle, speed, color, 3.4 * scale, 11, 0.042, 0.984, 0.012);
+        const speed = (4.2 + random() * 1.4) * scale;
+        return spark(x, y, angle, speed, color, 2.85 * scale, 12, 0.04, 0.982, 0.014);
       });
       return { particles, followUps: [] };
     }
     case "double": {
-      const first = planBurst("chrysanthemum", x, y, color, random, scale * 0.82);
+      const first = planBurst("chrysanthemum", x, y, color, random, scale * 0.78);
       if (scale < 0.7) return first;
-      const followUps = Array.from({ length: 5 }, (_, index) => {
-        const angle = (Math.PI * 2 * index) / 5 + random() * 0.3;
-        const distance = 34 + random() * 28;
+      const followUps = Array.from({ length: 4 }, (_, index) => {
+        const angle = (Math.PI * 2 * index) / 4 + random() * 0.24;
+        const distance = 30 + random() * 22;
         return {
-          delay: 16 + index * 3,
+          delay: 14 + index * 3,
           x: x + Math.cos(angle) * distance,
           y: y + Math.sin(angle) * distance,
           kind: "chrysanthemum" as const,
-          scale: 0.42,
+          scale: 0.34,
         };
       });
       return { particles: first.particles, followUps };

@@ -42,5 +42,6 @@ test("firework kinds keep distinct burst shapes", () => {
   const outer = ringSpeeds.filter((speed) => speed > 3);
   assert.ok(outer.length > 10);
   assert.ok(Math.max(...outer) - Math.min(...outer) < 0.01);
-  assert.equal(doubled.followUps.length, 5);
+  assert.equal(doubled.followUps.length, 4);
+  assert.ok(chrysanthemum.particles.length <= 56);
 });

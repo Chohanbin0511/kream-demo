@@ -68,7 +68,9 @@ type WishPop = {
   y: number;
 };
 
-const COLORS = ["#ffbf1f", "#ff3b30", "#00c2ff", "#ff7a00", "#c44dff", "#3DDC64"];
+const COLORS = ["#e0a21a", "#c9842a", "#d4653a", "#b86a32", "#c9a227", "#c45b4a"];
+const MAX_PARTICLES = 420;
+const MAX_PENDING = 16;
 
 function subscribeToCustomWishes() {
   return () => {};
@@ -211,12 +213,14 @@ export default function FireworksShow({
     function spawnBurst(x: number, y: number, color: string, kind: FireworkKind, scale: number) {
       const plan = planBurst(kind, x, y, color, Math.random, scale);
       particles.push(...plan.particles);
+      if (particles.length > MAX_PARTICLES) particles.splice(0, particles.length - MAX_PARTICLES);
       for (const follow of plan.followUps) {
+        if (pendingBursts.length >= MAX_PENDING) break;
         pendingBursts.push({
           frames: follow.delay,
           x: follow.x,
           y: follow.y,
-          color: Math.random() > 0.4 ? color : pickColor(),
+          color,
           kind: follow.kind,
           scale: follow.scale,
         });
@@ -230,7 +234,7 @@ export default function FireworksShow({
       const id = wishId;
       const text = nextWish();
       const left = Math.min(Math.max(x, 110), Math.max(110, width - 110));
-      setWishes((current) => [...current.slice(-2), { id, text, x: left, y }]);
+      setWishes([{ id, text, x: left, y }]);
       wishTimers.push(
         window.setTimeout(() => {
           setWishes((current) => current.filter((wish) => wish.id !== id));
@@ -272,21 +276,19 @@ export default function FireworksShow({
       for (let index = rockets.length - 1; index >= 0; index -= 1) {
         const rocket = rockets[index];
         rocket.y -= 9;
-        context.save();
         context.strokeStyle = rocket.color;
-        context.lineWidth = 2.4;
+        context.lineWidth = 1.8;
         context.lineCap = "round";
-        context.shadowColor = rocket.color;
-        context.shadowBlur = 12;
+        context.globalAlpha = 0.9;
         context.beginPath();
-        context.moveTo(rocket.x, rocket.y + 18);
+        context.moveTo(rocket.x, rocket.y + 16);
         context.lineTo(rocket.x, rocket.y);
         context.stroke();
         context.fillStyle = "#fff8e8";
         context.beginPath();
-        context.arc(rocket.x, rocket.y, 3.1, 0, Math.PI * 2);
+        context.arc(rocket.x, rocket.y, 2.2, 0, Math.PI * 2);
         context.fill();
-        context.restore();
+        context.globalAlpha = 1;
         if (rocket.y <= rocket.targetY) {
           explode(rocket.x, rocket.y, rocket.color, rocket.kind);
           rockets.splice(index, 1);
@@ -314,38 +316,35 @@ export default function FireworksShow({
         }
         const fade = Math.max(particle.life, 0);
         const speed = Math.hypot(particle.vx, particle.vy);
-        const length = Math.max(particle.size * 6.5, speed * particle.streak);
+        const length = Math.max(particle.size * 5.4, speed * particle.streak);
         const dirX = speed < 0.05 ? 0 : particle.vx / speed;
         const dirY = speed < 0.05 ? 1 : particle.vy / speed;
         const tailX = particle.x - dirX * length;
         const tailY = particle.y - dirY * length;
-        context.save();
         context.lineCap = "round";
         context.globalAlpha = fade * 0.28;
-        context.strokeStyle = "rgba(8, 14, 24, 0.9)";
-        context.lineWidth = particle.size + 2.4;
+        context.strokeStyle = "rgba(36, 24, 10, 0.75)";
+        context.lineWidth = Math.max(2.1, particle.size + 1.1);
+        context.beginPath();
+        context.moveTo(tailX, tailY);
+        context.lineTo(particle.x, particle.y);
+        context.stroke();
+        context.globalAlpha = fade * 0.92;
+        context.strokeStyle = particle.color;
+        context.lineWidth = Math.max(1.35, particle.size * 0.95);
         context.beginPath();
         context.moveTo(tailX, tailY);
         context.lineTo(particle.x, particle.y);
         context.stroke();
         context.globalAlpha = fade;
-        context.shadowColor = particle.color;
-        context.shadowBlur = 12;
-        context.strokeStyle = particle.color;
-        context.lineWidth = Math.max(1.8, particle.size * 0.9);
+        context.strokeStyle = "#fff6df";
+        context.lineWidth = Math.max(0.7, particle.size * 0.32);
         context.beginPath();
-        context.moveTo(tailX, tailY);
+        context.moveTo(particle.x - dirX * length * 0.38, particle.y - dirY * length * 0.38);
         context.lineTo(particle.x, particle.y);
         context.stroke();
-        context.shadowBlur = 0;
-        context.strokeStyle = "rgba(255, 252, 244, 0.9)";
-        context.lineWidth = Math.max(0.8, particle.size * 0.28);
-        context.beginPath();
-        context.moveTo(particle.x - dirX * length * 0.35, particle.y - dirY * length * 0.35);
-        context.lineTo(particle.x, particle.y);
-        context.stroke();
-        context.restore();
       }
+      context.globalAlpha = 1;
 
       frame = window.requestAnimationFrame(draw);
     }
